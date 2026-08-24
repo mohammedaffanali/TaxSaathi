@@ -1,0 +1,213 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Classical Premium Design Tokens ────────────────────────────── */
+:root {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --bg-page:        #FAF8F5; /* Warm Ivory / Parchment */
+  --bg-card:        #FFFFFF;
+  --bg-subtle:      #F5F2EB;
+  --bg-muted:       #EAE5D9;
+  --text-primary:   #0B132B; /* Deep Navy / Ink */
+  --text-secondary: #1A253E;
+  --text-muted:     #52607B;
+  --text-faint:     #8896AB;
+  --border:         #E5DFD3; /* Parchment Border */
+  --border-subtle:  #F0EBE1;
+  --gold-accent:    #C5A059; /* Antique Muted Gold */
+  --shadow-card:    0 2px 14px rgba(11, 19, 43, 0.04), 0 1px 2px rgba(11, 19, 43, 0.02);
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-page:        #070C18; /* Deepest Navy */
+  --bg-card:        #0B132B; /* Deep Navy Card */
+  --bg-subtle:      #121D38;
+  --bg-muted:       #1A2748;
+  --text-primary:   #FAF8F5;
+  --text-secondary: #E2E8F0;
+  --text-muted:     #94A3B8;
+  --text-faint:     #475569;
+  --border:         #1E2C4A;
+  --border-subtle:  #142038;
+  --gold-accent:    #D4AF37;
+  --shadow-card:    0 4px 24px rgba(0, 0, 0, 0.40);
+}
+
+/* ─── Base Resets ────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+@layer base {
+  h1, h2, .font-serif-heading {
+    font-family: 'Lora', 'Georgia', serif;
+    letter-spacing: -0.02em;
+  }
+  h3, h4, h5 {
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* ─── Architectural Jali Pattern & Background Depth ─────────────── */
+.bg-jali-pattern {
+  background-image: radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.05), transparent 70%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z M30 10 L50 30 L30 50 L10 30 Z M30 20 L40 30 L30 40 L20 30 Z' fill='%20C5A059' fill-opacity='0.035' stroke='%23C5A059' stroke-opacity='0.02' stroke-width='0.5'/%3E%3C/svg%3E");
+}
+
+html.dark .bg-jali-pattern {
+  background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08), transparent 70%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z M30 10 L50 30 L30 50 L10 30 Z M30 20 L40 30 L30 40 L20 30 Z' fill='%23D4AF37' fill-opacity='0.04' stroke='%23D4AF37' stroke-opacity='0.03' stroke-width='0.5'/%3E%3C/svg%3E");
+}
+
+/* ─── Engraved Icon Container Styling ────────────────────────────── */
+.icon-box-classic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.875rem;
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FAF8F5 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(11, 19, 43, 0.05);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.icon-box-classic:hover {
+  transform: translateY(-2px);
+  border-color: rgba(197, 160, 89, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 6px 16px rgba(197, 160, 89, 0.15);
+}
+
+html.dark .icon-box-classic {
+  background: linear-gradient(135deg, #121D38 0%, #0B132B 100%);
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .icon-box-classic:hover {
+  border-color: rgba(212, 175, 55, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 6px 18px rgba(212, 175, 55, 0.25);
+}
+
+/* ─── Premium Card Borders & Top Highlights ──────────────────────── */
+.card-classical {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card-classical-gold {
+  border-top: 3px solid #C5A059;
+}
+
+html.dark .card-classical-gold {
+  border-top: 3px solid #D4AF37;
+}
+
+/* ─── Dark mode – comprehensive colour override ──────────────────── */
+
+html.dark body,
+html.dark #root,
+html.dark .bg-slate-50:not(.keep-light):not([class*="emerald"]):not([class*="rose"]):not([class*="amber"]):not([class*="blue"]):not([class*="sky"]):not([class*="green"]) {
+  background-color: var(--bg-page) !important;
+}
+
+html.dark .bg-white,
+html.dark [class*="bg-white"] {
+  background-color: var(--bg-card) !important;
+}
+
+html.dark .bg-slate-50\/20,
+html.dark .bg-slate-50\/30,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50 {
+  background-color: var(--bg-subtle) !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/50 {
+  background-color: var(--bg-muted) !important;
+}
+
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: rgba(11, 19, 43, 0.94) !important;
+  backdrop-filter: blur(12px);
+}
+
+html.dark .bg-slate-900 { background-color: #0B132B !important; }
+html.dark .bg-slate-950 { background-color: #070C18 !important; }
+html.dark .bg-slate-800 { background-color: #121D38 !important; }
+
+/* Text colours in dark mode */
+html.dark .text-slate-900,
+html.dark .text-ink { color: var(--text-primary) !important; }
+html.dark .text-slate-800  { color: var(--text-secondary) !important; }
+html.dark .text-slate-700  { color: #CBD5E1 !important; }
+html.dark .text-slate-600  { color: var(--text-muted) !important; }
+html.dark .text-slate-500  { color: #64748B !important; }
+html.dark .text-slate-400  { color: var(--text-faint) !important; }
+html.dark .text-slate-300  { color: #334155 !important; }
+
+/* Borders in dark mode */
+html.dark .border-slate-200  { border-color: var(--border) !important; }
+html.dark .border-slate-100  { border-color: var(--border-subtle) !important; }
+html.dark .border-white\/10  { border-color: rgba(255,255,255,0.08) !important; }
+
+/* Inputs, selects, textareas */
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+html.dark textarea,
+html.dark select {
+  background-color: #121D38 !important;
+  border-color: #1E2C4A !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  border-color: #C5A059 !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.20) !important;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  .animate-in  { animation: fadeIn 240ms ease-out both; }
+  .animate-rise { animation: rise 400ms ease-out both; }
+  .delay-1 { animation-delay: 80ms; }
+  .delay-2 { animation-delay: 160ms; }
+  .low-data * { transition: none !important; animation: none !important; }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise   { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
