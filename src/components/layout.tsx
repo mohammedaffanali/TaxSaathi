@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { FloatingAssistant } from '@/components/FloatingAssistant';
-import { ArrowRight, BarChart3, BookOpen, Calculator, CalendarDays, ChevronDown, FileText, Gauge, Home, LayoutGrid, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BarChart3, BookOpen, Building2, Calculator, CalendarDays, ChevronDown, FileText, Gauge, Home, LayoutGrid, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, X } from 'lucide-react';
 import { Logo as LogoMark } from '@/components/Logo';
 import { cn } from '@/utils';
 import { useApp } from '@/context/AppContext';
@@ -11,6 +11,7 @@ import { useTranslation, translations } from '@/translations';
 const primaryLinks = [
   { to: '/dashboard', label: 'Overview', icon: Home },
   { to: '/services', label: 'Services Hub', icon: LayoutGrid },
+  { to: '/services-directory', label: 'CA & Business Compliance Directory', icon: Building2 },
   { to: '/workflow', label: 'My Tax Journey', icon: Gauge },
   { to: '/calculator', label: 'Tax Calculator', icon: Calculator },
   { to: '/documents', label: 'Documents', icon: FileText }
@@ -19,6 +20,8 @@ const primaryLinks = [
 const toolLinks = [
   { to: '/itr-finder', label: 'Find My ITR', icon: Search },
   { to: '/ais', label: 'AIS & Form 26AS', icon: BarChart3 },
+  { to: '/error-decoder', label: 'Error Decoder', icon: AlertTriangle },
+  { to: '/assistant', label: 'Ask TaxSaathi', icon: MessageCircle },
   { to: '/glossary', label: 'Tax Glossary', icon: BookOpen }
 ];
 
@@ -164,11 +167,13 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const labelKeys: Record<string, keyof typeof translations.English> = {
     'Overview': 'overview',
     'Services Hub': 'services',
+    'CA & Business Compliance Directory': 'caComplianceDirectory',
     'My Tax Journey': 'taxJourney',
     'Tax Calculator': 'taxCalculator',
     'Documents': 'documents',
     'Find My ITR': 'findMyItr',
     'AIS & Form 26AS': 'aisForm26as',
+    'Error Decoder': 'errorDecoder',
     'Ask TaxSaathi': 'askTaxSaathi',
     'Tax Glossary': 'taxGlossary',
     'Tax calendar': 'taxCalendar',
@@ -264,6 +269,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {!onlineStatus && <div className="bg-amber-50 px-4 py-2 text-center text-xs font-semibold text-amber-800 border-b border-amber-200">{t('offline')}</div>}
         <main className="mx-auto max-w-[1440px] px-4 py-7 md:px-7 md:py-9">{children}</main>
       </div>
+      <FloatingAssistant />
     </div>
   );
 }

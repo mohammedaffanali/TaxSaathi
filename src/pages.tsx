@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpen, Bot,
-  Calculator as CalculatorIcon, CalendarDays, Check, CheckCircle2, Circle,
-  Clock3, FileText, Info, Plus, RefreshCw, Search, Send, ShieldCheck,
-  Sparkles, TrendingDown, TrendingUp, Upload, UserRound, Wallet, X, Zap
+  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpen, Bot, Building2,
+  Calculator as CalculatorIcon, CalendarDays, Check, CheckCircle2, CheckSquare, Circle,
+  Clock3, Copy, FileCode, FileText, Info, Plus, RefreshCw, Search, Send, ShieldCheck,
+  Sparkles, Square, Trash2, TrendingDown, TrendingUp, Upload, UserCheck, UserRound, Wallet, X, Zap
 } from 'lucide-react';
 import { AppShell, Footer, PublicHeader } from '@/components/layout';
 import { Logo } from '@/components/Logo';
@@ -18,6 +18,7 @@ import { useTranslation } from '@/translations';
 import { askOpenAI, decodeErrorWithOpenAI } from '@/services/openai';
 import { featureRegistry, getNewFeatures } from '@/data/features';
 import { DemoUserSwitcher } from '@/components/DemoUserSwitcher';
+import { TaxSummaryPrintView } from '@/components/TaxSummaryPrintView';
 
 /* ─── 1. HOME / LANDING ─────────────────────────────────────────── */
 export function Home() {
@@ -37,7 +38,7 @@ export function Home() {
   ];
 
   const localResourcesList = [
-    { title: 'Deduction Finder', desc: 'Discover deductions & exemptions you may be missing.', icon: Search, to: '/deductions', color: 'emerald' as const },
+    { title: t('askTaxSaathi'), desc: 'Chat with AI to decode tax jargon and get instant answers.', icon: Bot, to: '/assistant', color: 'emerald' as const },
     { title: t('taxGlossary'), desc: 'Understand difficult tax terms.', icon: BookOpen, to: '/glossary', color: 'amber' as const },
     { title: t('taxCalendar'), desc: 'Keep track of important tax deadlines and dates.', icon: CalendarDays, to: '/tax-calendar', color: 'blue' as const },
   ];
@@ -56,7 +57,7 @@ export function Home() {
               The official portal provides the tax services. TaxSathi helps you understand, prepare and navigate your taxes with proactive guidance and personalized insights.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link to="/workflow/profile" className="rounded-xl bg-emerald-700 px-5 py-3.5 text-center text-xs font-bold text-white shadow-lg transition hover:bg-emerald-600 border border-emerald-600/50">
+              <Link to="/dashboard" className="rounded-xl bg-emerald-700 px-5 py-3.5 text-center text-xs font-bold text-white shadow-lg transition hover:bg-emerald-600 border border-emerald-600/50">
                 {t('startJourney')} <ArrowRight className="ml-2 inline" size={16} />
               </Link>
               <Link to="/what-taxsaathi-adds" className="rounded-xl border border-gold-400/40 bg-slate-900/80 px-5 py-3.5 text-center text-xs font-bold text-gold-300 transition hover:border-gold-400 hover:bg-slate-900">
@@ -238,7 +239,7 @@ export function Home() {
       <section className="bg-navy-950 px-5 py-16 text-center md:px-8 border-b border-gold-500/20 text-white">
         <h2 className="font-serif text-3xl font-bold text-white">{t('ctaTitle')}</h2>
         <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-slate-300">{t('ctaDesc')}</p>
-        <Link to="/workflow/profile" className="mt-7 inline-flex rounded-xl bg-gold-500 px-5 py-3.5 text-xs font-bold text-navy-900 shadow-lg hover:bg-gold-400 transition border border-gold-400/60 font-bold">
+        <Link to="/dashboard" className="mt-7 inline-flex rounded-xl bg-gold-500 px-5 py-3.5 text-xs font-bold text-navy-900 shadow-lg hover:bg-gold-400 transition border border-gold-400/60 font-bold">
           {t('startJourney')} <ArrowRight className="ml-2" size={16} />
         </Link>
       </section>
@@ -304,7 +305,7 @@ export function Dashboard() {
     { label: t('taxCalculator'), to: '/calculator', icon: CalculatorIcon },
     { label: t('documents'), to: '/documents', icon: Upload },
     { label: t('aisForm26as'), to: '/ais', icon: BarChart3 },
-    { label: 'Deductions', to: '/deductions', icon: Search },
+    { label: t('askTaxSaathi'), to: '/assistant', icon: Bot },
     { label: 'Decode error', to: '/error-decoder', icon: AlertTriangle }
   ];
 
@@ -427,7 +428,7 @@ export function Dashboard() {
               </div>
               <p className="mt-2 text-xs leading-5 text-slate-600">{t('features.taxHealthScore.description')}</p>
               <button
-                onClick={() => navigate('/what-taxsaathi-adds')}
+                onClick={() => navigate('/tax-health-score')}
                 className="mt-3 text-xs font-bold text-gold-800 hover:text-gold-900 inline-flex items-center gap-1"
               >
                 {t('features.taxHealthScore.cta')} <ArrowRight size={13} />
@@ -876,6 +877,12 @@ function ReviewStep() {
           <li>• Confirm potential deductions</li>
         </ul>
       </div>
+
+      {/* Export / Print Summary */}
+      <div className="mt-6">
+        <TaxSummaryPrintView />
+      </div>
+
       <div className="mt-7 flex justify-between border-t border-slate-100 pt-5">
         <Button variant="secondary" onClick={() => nav('/workflow/documents')}><ArrowLeft size={16} /> Go back</Button>
         <Button onClick={() => { setReviewComplete(true); toast('Review complete'); }}>Complete review <Check size={16} /></Button>
@@ -966,46 +973,305 @@ export function AIS() {
 
 /* ─── 8. OTHER CORE UTILITY PAGES ───────────────────────────────── */
 export function Assistant() {
-  const { language } = useApp();
+  const { language, toast } = useApp();
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [messages, setMessages] = useState<{ sender: 'user' | 'bot'; text: string }[]>([
-    { sender: 'bot', text: 'Hello! I am your TaxSathi Assistant. Ask me anything about ITR forms, tax regimes, AIS, deductions, or tax terminology.' }
-  ]);
   const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<{
+    id: string;
+    sender: 'user' | 'bot';
+    text: string;
+    actionCard?: { title: string; actionText: string; path: string; color: 'emerald' | 'blue' | 'amber' | 'rose' | 'teal' };
+    timestamp: string;
+  }[]>([
+    {
+      id: 'welcome',
+      sender: 'bot',
+      text: 'Hello! I am your TaxSaathi AI Chatbot. Ask me anything about ITR forms, tax regimes, AIS reconciliation, 80C deductions, or CA consultation.',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      actionCard: {
+        title: 'Tax Services Directory',
+        actionText: 'Explore CA & Compliance Hub',
+        path: '/services-directory',
+        color: 'emerald'
+      }
+    }
+  ]);
 
-  const send = async () => {
-    if (!query.trim()) return;
-    const text = query;
+  const quickPromptChips = [
+    { label: 'Form Selector', prompt: 'Which ITR form fits salaried income?' },
+    { label: 'Old vs New Regime', prompt: 'Compare Old vs New Tax Regime for AY 2026-27' },
+    { label: 'HRA Rules', prompt: 'How is HRA exemption calculated under Section 10(13A)?' },
+    { label: '80C Deductions', prompt: 'What qualifies for Section 80C tax deduction limit?' },
+    { label: 'AIS Mismatch', prompt: 'How do I resolve interest mismatch in AIS report?' },
+    { label: 'Book CA', prompt: 'How can I consult a Chartered Accountant for business compliance?' },
+    { label: 'Error Code 104', prompt: 'How do I fix Portal Error Code 104 TDS mismatch?' },
+  ];
+
+  const getSmartFallbackResponse = (userPrompt: string) => {
+    const p = userPrompt.toLowerCase().trim();
+
+    const isGreeting = ['hi', 'hello', 'hey', 'good morning', 'good evening', 'namaste', 'greetings', 'help', 'start'].some(g => p === g || p.startsWith(g + ' ') || p.endsWith(' ' + g));
+    if (isGreeting) {
+      return {
+        text: `Hello! 👋 Welcome to TaxSaathi AI Assistant.\n\nI can help you navigate your tax journey for AY 2026-27. Here are a few topics you can ask me about:\n• "Which ITR form fits salaried income?"\n• "Compare Old vs New Tax Regime"\n• "How is HRA exemption calculated?"\n• "What qualifies under Section 80C?"\n• "Consult a Chartered Accountant for business compliance"\n• "Fix AIS interest mismatch"\n\nHow can I assist you today?`,
+        actionCard: { title: 'Tax Services Hub', actionText: 'Explore All Tools', path: '/services', color: 'emerald' as const }
+      };
+    }
+
+    if (p.includes('itr') || p.includes('form') || p.includes('sahaj') || p.includes('sugam')) {
+      return {
+        text: `Based on Indian Income Tax rules for AY 2026-27:\n\n• **ITR-1 (Sahaj)**: For resident individuals with total income up to ₹50 Lakh from Salary, 1 house property, and interest income.\n• **ITR-2**: For individuals/HUFs with capital gains, foreign assets, or multiple house properties (no business income).\n• **ITR-3**: For individuals with business or professional income (PGBP).\n• **ITR-4 (Sugam)**: For presumptive business income under Sec 44AD/44ADA up to ₹2 Crore.\n\nYou can use our interactive **ITR Form Finder** tool to verify your form in 3 quick questions.`,
+        actionCard: { title: 'ITR Form Finder', actionText: 'Launch Form Finder', path: '/itr-finder', color: 'blue' as const }
+      };
+    }
+
+    if (p.includes('regime') || p.includes('old vs new') || p.includes('rate') || p.includes('calculator') || p.includes('slab')) {
+      return {
+        text: `Here is a comparison under AY 2026-27 provisions:\n\n• **New Tax Regime (Default)**: Concessional tax slabs (0% up to ₹3L, 5% 3L-7L, 10% 7L-10L, 15% 10L-12L, 20% 12L-15L, 30% above 15L). Includes ₹75,000 Standard Deduction and Sec 87A rebate for taxable income up to ₹7 Lakh.\n• **Old Tax Regime**: Higher slab rates but allows deductions like 80C (₹1.5L), 80D (health insurance), HRA, LTA, and Sec 24(b) home loan interest (₹2L).\n\nUse our **Tax Calculator** to compare side-by-side with your exact income figures.`,
+        actionCard: { title: 'Tax Regime Calculator', actionText: 'Compare Regimes Now', path: '/calculator', color: 'amber' as const }
+      };
+    }
+
+    if (p.includes('80c') || p.includes('deduction') || p.includes('investment') || p.includes('save tax')) {
+      return {
+        text: `Key tax deduction limits under the Old Tax Regime for AY 2026-27:\n\n• **Section 80C** (Max ₹1.5 Lakh): EPF, PPF, ELSS funds, LIC premium, home loan principal repayment, school fees.\n• **Section 80D**: Health Insurance premium (up to ₹25,000 for self/family, ₹50,000 for senior citizen parents).\n• **Section 80CCD(1B)**: Additional NPS investment deduction up to ₹50,000.\n• **Section 24(b)**: Home loan self-occupied interest deduction up to ₹2 Lakh.\n\nExplore missing deduction areas using our Proactive Deduction Discovery utility.`,
+        actionCard: { title: 'Proactive Deduction Finder', actionText: 'Explore Deductions', path: '/deductions', color: 'emerald' as const }
+      };
+    }
+
+    if (p.includes('hra') || p.includes('rent')) {
+      return {
+        text: `HRA Exemption under Section 10(13A) is calculated as the **MINIMUM** of:\n1. Actual HRA received from employer\n2. Rent paid minus 10% of Basic Salary + DA\n3. 50% of Basic Salary (if living in Metro: Delhi, Mumbai, Kolkata, Chennai) or 40% (Non-Metro)\n\n*Note: HRA exemption is claimed under Old Tax Regime.*`,
+        actionCard: { title: 'Tax Regime Calculator', actionText: 'Calculate HRA Savings', path: '/calculator', color: 'blue' as const }
+      };
+    }
+
+    if (p.includes('ais') || p.includes('26as') || p.includes('mismatch') || p.includes('interest')) {
+      return {
+        text: `AIS (Annual Information Statement) contains all financial transactions reported to the Income Tax Dept.\n\nIf you find a mismatch:\n1. Check your Bank Savings & Fixed Deposit interest entries in your passbook.\n2. Compare reported TDS against Form 26AS Part A.\n3. Mark the record as reconciled in TaxSaathi or submit feedback on the official e-filing portal.`,
+        actionCard: { title: 'AIS & Form 26AS Hub', actionText: 'Reconcile AIS Records', path: '/ais', color: 'rose' as const }
+      };
+    }
+
+    if (p.includes('ca') || p.includes('compliance') || p.includes('company') || p.includes('gst') || p.includes('consult')) {
+      return {
+        text: `TaxSaathi features a dedicated **CA & Business Compliance Directory** where you can:\n• Browse statutory business compliance services (GST, MCA Private Limited, TAN, Import-Export Code).\n• Connect with ICAI-Verified Chartered Accountants for tax audits, notice responses, and corporate compliance.\n• Book a consultation session directly online.`,
+        actionCard: { title: 'CA & Business Compliance Directory', actionText: 'Open CA Directory', path: '/services-directory', color: 'emerald' as const }
+      };
+    }
+
+    if (p.includes('error') || p.includes('code 104') || p.includes('schema') || p.includes('notice')) {
+      return {
+        text: `Encountered an official portal error message or notice?\n\nOur interactive **AI Error Decoder** translates complex portal errors (TDS mismatch, schema validation, DSC errors, bank verification) into plain language with step-by-step resolution checklists.`,
+        actionCard: { title: 'AI Error Decoder', actionText: 'Decode Portal Error', path: '/error-decoder', color: 'rose' as const }
+      };
+    }
+
+    return {
+      text: `I've analyzed your question regarding "${userPrompt}".\n\nTaxSaathi provides interactive tax preparation utilities across Form Selection, Regime Comparison, AIS Reconciliation, Document Checklists, and CA Business Compliance.\n\nChoose an action card below to navigate directly to the appropriate workspace tool.`,
+      actionCard: { title: 'Tax Services Hub', actionText: 'Explore Workspace Hub', path: '/services', color: 'emerald' as const }
+    };
+  };
+
+  const handleSendPrompt = async (textToSend: string) => {
+    if (!textToSend.trim() || loading) return;
+    const userText = textToSend.trim();
     setQuery('');
-    setMessages((m) => [...m, { sender: 'user', text }]);
+
+    const userMsg = {
+      id: Date.now().toString(),
+      sender: 'user' as const,
+      text: userText,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
     setLoading(true);
+
     try {
       const history = messages.map((m) => ({ role: m.sender === 'user' ? ('user' as const) : ('assistant' as const), content: m.text }));
-      const reply = await askOpenAI(text, history, language);
-      setMessages((m) => [...m, { sender: 'bot', text: reply }]);
+      const replyText = await askOpenAI(userText, history, language);
+      const smartMeta = getSmartFallbackResponse(userText);
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: (Date.now() + 1).toString(),
+          sender: 'bot',
+          text: replyText,
+          actionCard: smartMeta.actionCard,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
     } catch {
-      setMessages((m) => [...m, { sender: 'bot', text: 'TaxSathi Assistant is operating in offline mode. Core tools & guidelines are fully accessible!' }]);
+      // Smart Fallback Local Engine Response
+      const fallbackData = getSmartFallbackResponse(userText);
+      setTimeout(() => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            sender: 'bot',
+            text: fallbackData.text,
+            actionCard: fallbackData.actionCard,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }
+        ]);
+      }, 400);
     } finally {
       setLoading(false);
     }
   };
 
+  const clearChat = () => {
+    setMessages([
+      {
+        id: 'welcome',
+        sender: 'bot',
+        text: 'Hello! I am your TaxSaathi AI Chatbot. Ask me anything about ITR forms, tax regimes, AIS reconciliation, 80C deductions, or CA consultation.',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        actionCard: { title: 'Tax Services Directory', actionText: 'Explore CA & Compliance Hub', path: '/services-directory', color: 'emerald' }
+      }
+    ]);
+    toast('Chat reset', 'info');
+  };
+
+  const exportTranscript = () => {
+    const textData = messages.map(m => `[${m.timestamp}] ${m.sender.toUpperCase()}: ${m.text}`).join('\n\n');
+    const blob = new Blob([textData], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `TaxSaathi_Chat_Transcript_${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    toast('Chat transcript exported', 'success');
+  };
+
   return (
-    <Page title="Ask TaxSathi Assistant" description="Get simple, plain-language guidance for all your tax questions." eyebrow="AI Assistant">
-      <Card className="flex flex-col h-[520px] p-4">
-        <div className="flex-1 overflow-y-auto space-y-3 p-2">
-          {messages.map((msg, i) => (
-            <div key={i} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] rounded-2xl px-4 py-3 text-xs leading-5 ${msg.sender === 'user' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-800'}`}>
-                {msg.text}
+    <Page title="Ask TaxSaathi AI Chatbot" description="Interactive, plain-language tax assistant with smart tool recommendations." eyebrow="AI Chatbot">
+      <Card className="flex flex-col h-[640px] p-0 overflow-hidden border-slate-200 shadow-soft bg-white">
+        {/* Chatbot Header */}
+        <div className="bg-slate-900 px-5 py-3.5 text-white flex items-center justify-between border-b border-slate-800">
+          <div className="flex items-center gap-3">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gold-500/20 text-gold-400 border border-gold-500/30">
+              <Bot size={18} />
+              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border border-slate-900" />
+            </span>
+            <div>
+              <h3 className="text-xs font-bold text-white flex items-center gap-2">
+                TaxSaathi AI Chatbot
+                <Badge color="gold" className="text-[9px] py-0 px-1.5">AY 2026-27 Live</Badge>
+              </h3>
+              <p className="text-[10px] text-slate-400">Interactive Tax Assistance & Tool Navigator</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={exportTranscript} className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition flex items-center gap-1">
+              <FileCode size={13} /> Export
+            </button>
+            <button onClick={clearChat} className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-900/40 transition flex items-center gap-1">
+              <Trash2 size={13} /> Clear
+            </button>
+          </div>
+        </div>
+
+        {/* Quick Suggested Prompt Bar */}
+        <div className="bg-slate-50/80 px-4 py-2.5 border-b border-slate-100 flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
+            <Sparkles size={11} className="text-gold-600" /> Quick Topics:
+          </span>
+          {quickPromptChips.map((chip) => (
+            <button
+              key={chip.label}
+              onClick={() => handleSendPrompt(chip.prompt)}
+              className="inline-block rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 transition"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Messages Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/40">
+          {messages.map((msg) => (
+            <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+              <div className="flex items-center gap-1.5 mb-1 px-1">
+                <span className="text-[10px] font-bold text-slate-400">
+                  {msg.sender === 'user' ? 'You' : 'TaxSaathi Bot'}
+                </span>
+                <span className="text-[10px] text-slate-400">· {msg.timestamp}</span>
               </div>
+
+              <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-6 shadow-xs border ${
+                msg.sender === 'user'
+                  ? 'bg-slate-900 text-white border-slate-900 rounded-tr-none'
+                  : 'bg-white text-slate-800 border-slate-200/90 rounded-tl-none'
+              }`}>
+                <div className="whitespace-pre-wrap">{msg.text}</div>
+
+                {msg.sender === 'bot' && (
+                  <div className="mt-2 pt-2 border-t border-slate-100 flex justify-end">
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(msg.text);
+                        toast('Response copied to clipboard', 'info');
+                      }}
+                      className="text-[10px] text-slate-400 hover:text-slate-700 flex items-center gap-1"
+                    >
+                      <Copy size={11} /> Copy text
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Interactive Tool Action Card */}
+              {msg.actionCard && (
+                <div className="mt-2.5 w-full max-w-[85%] rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex items-center justify-between gap-3 animate-in">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gold-700">Recommended Tool</span>
+                    <h4 className="text-xs font-bold text-slate-900">{msg.actionCard.title}</h4>
+                  </div>
+                  <Button
+                    className="text-xs py-1.5 px-3 whitespace-nowrap"
+                    onClick={() => {
+                      navigate(msg.actionCard!.path);
+                      toast(`Navigating to ${msg.actionCard!.title}`, 'info');
+                    }}
+                  >
+                    {msg.actionCard.actionText} <ArrowRight size={12} className="ml-1" />
+                  </Button>
+                </div>
+              )}
             </div>
           ))}
-          {loading && <p className="text-xs text-slate-400 italic">TaxSathi Assistant is thinking…</p>}
+
+          {loading && (
+            <div className="flex items-center gap-2 text-slate-400 text-xs pl-2 py-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-slate-600 animate-pulse">
+                <Bot size={13} />
+              </span>
+              <span className="italic">TaxSaathi Chatbot is searching tax knowledge base...</span>
+            </div>
+          )}
         </div>
-        <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Ask a tax question (e.g. Which ITR form fits salaried income?)" className="flex-1" />
-          <Button onClick={send} disabled={loading}><Send size={16} /></Button>
+
+        {/* Input Bar */}
+        <div className="p-4 border-t border-slate-200 bg-white flex gap-2">
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSendPrompt(query)}
+            placeholder="Ask a tax question (e.g. Which ITR for salary? How to calculate HRA?)..."
+            className="flex-1 text-xs"
+          />
+          <Button
+            onClick={() => handleSendPrompt(query)}
+            disabled={loading || !query.trim()}
+            className="bg-slate-900 hover:bg-slate-800 text-gold-400 border border-gold-500/30"
+          >
+            Send <Send size={15} className="ml-1" />
+          </Button>
         </div>
       </Card>
     </Page>
@@ -1033,57 +1299,280 @@ export function Glossary() {
 }
 
 export function ErrorDecoder() {
-  const { language } = useApp();
+  const { language, toast } = useApp();
+  const navigate = useNavigate();
   const [errorCode, setErrorCode] = useState('');
-  const [decoded, setDecoded] = useState<{ title: string; meaning: string; causes: string[]; actions: string[] } | null>(null);
+  const [activeChecklist, setActiveChecklist] = useState<Record<number, boolean>>({});
 
-  const decode = async () => {
+  interface DecodedResult {
+    codeTitle: string;
+    severity: 'High' | 'Medium' | 'Action Required';
+    severityColor: 'rose' | 'amber' | 'blue';
+    meaning: string;
+    causes: string[];
+    actions: string[];
+    toolCta?: { title: string; path: string };
+  }
+
+  const [decoded, setDecoded] = useState<DecodedResult | null>(null);
+
+  const errorPresets = [
+    {
+      label: 'TDS Mismatch Code 104',
+      code: 'Code 104: TDS credit claimed in return does not match Form 26AS Part A',
+      result: {
+        codeTitle: 'TDS Mismatch (Error Code 104)',
+        severity: 'High' as const,
+        severityColor: 'rose' as const,
+        meaning: 'The tax deduction amount claimed in your ITR return exceeds or differs from the actual TDS deposited under your PAN in Form 26AS / AIS records.',
+        causes: [
+          'Employer or deductor filed quarterly TDS return with a typo in your PAN',
+          'TDS deducted in Q4 has not yet been deposited or updated on TRACES portal',
+          'Bank deducted TDS under a different TAN branch'
+        ],
+        actions: [
+          'Download Form 26AS Part A and cross-check TAN of deductor',
+          'Open AIS Hub in TaxSaathi and review interest TDS records',
+          'Request deductor to file a TDS correction statement (Form 26Q/24Q correction)',
+          'Adjust TDS credit claimed in ITR to match Form 26AS amount'
+        ],
+        toolCta: { title: 'Reconcile TDS in AIS Hub', path: '/ais' }
+      }
+    },
+    {
+      label: 'JSON Schema Error',
+      code: 'Schema Validation Error: Invalid XML/JSON value at line 142 field [TaxPayable]',
+      result: {
+        codeTitle: 'ITR JSON Schema Validation Failure',
+        severity: 'Action Required' as const,
+        severityColor: 'amber' as const,
+        meaning: 'The generated ITR JSON file contains invalid formatting, missing mandatory fields, or mismatched totals that violate official ITD schema rules.',
+        causes: [
+          'Negative values entered in exemption input fields',
+          'Special characters or quotes in taxpayer address lines',
+          'Schedule DPM/CG totals do not balance'
+        ],
+        actions: [
+          'Run your JSON file through TaxSaathi ITR Schema Validator',
+          'Ensure no negative numbers are entered in salary breakdown fields',
+          'Re-export JSON from official offline utility'
+        ],
+        toolCta: { title: 'Open Schema Validator', path: '/schema-validator' }
+      }
+    },
+    {
+      label: 'DSC Validation Failed',
+      code: 'Digital Signature Certificate (DSC) validation failed or token expired',
+      result: {
+        codeTitle: 'DSC Validation / Token Error',
+        severity: 'Medium' as const,
+        severityColor: 'blue' as const,
+        meaning: 'The e-filing portal could not authenticate your Digital Signature Certificate (Class 3 USB Token) during return submission or notice response.',
+        causes: [
+          'emBridge / emSigner PKI component driver is not running on your PC',
+          'DSC certificate has expired or PAN in DSC does not match portal profile',
+          'Browser extension blocking USB token communication'
+        ],
+        actions: [
+          'Download and restart latest emBridge driver from e-filing portal',
+          'Re-register DSC under Profile Settings on Income Tax Portal',
+          'Verify DSC expiry date with your CA or USB token provider'
+        ],
+        toolCta: { title: 'Consult CA for DSC Registration', path: '/services-directory' }
+      }
+    },
+    {
+      label: 'Sec 143(1) Notice Demand',
+      code: 'Intimation under Section 143(1) - Outstanding tax demand payable ₹4,200',
+      result: {
+        codeTitle: 'Section 143(1) Tax Demand Notice',
+        severity: 'High' as const,
+        severityColor: 'rose' as const,
+        meaning: 'The Income Tax Centralized Processing Center (CPC) processed your return and computed a tax shortfall compared to your filed return.',
+        causes: [
+          'Disallowance of Chapter VI-A deduction due to missing Form 10E / 80G details',
+          'Interest under Sec 234B/234C recalculated by portal',
+          'Bank interest in AIS not reported in filed ITR'
+        ],
+        actions: [
+          'Compare CPC computation column against Filed Return column in notice PDF',
+          'If computation is incorrect, file a Rectification Request under Section 154',
+          'If tax demand is genuine, pay via e-Pay Tax challan'
+        ],
+        toolCta: { title: 'File Sec 154 Rectification', path: '/rectification' }
+      }
+    }
+  ];
+
+  const handleSelectPreset = (preset: typeof errorPresets[0]) => {
+    setErrorCode(preset.code);
+    setDecoded(preset.result);
+    setActiveChecklist({});
+    toast(`Loaded preset: ${preset.label}`, 'info');
+  };
+
+  const decodeCustom = async () => {
     if (!errorCode.trim()) return;
     try {
       const res = await decodeErrorWithOpenAI(errorCode, language);
-      setDecoded(res);
-    } catch {
       setDecoded({
-        title: `Decoded: ${errorCode}`,
-        meaning: 'TDS amount in Form 26AS does not match your claimed credit.',
-        causes: ['Employer deposited TDS under a wrong quarter', 'Bank interest TDS reported under a different TAN'],
-        actions: ['Check Form 26AS Part A & Part A1', 'Reconcile AIS interest entry with your bank statement'],
+        codeTitle: `Decoded Portal Error Analysis`,
+        severity: (res.severity as any) || 'High',
+        severityColor: res.severity === 'High' ? 'rose' : 'amber',
+        meaning: res.meaning || 'Discrepancy detected between portal records and return data.',
+        causes: res.reasons || ['Portal schema validation mismatch', 'TDS credit mismatch in Form 26AS'],
+        actions: res.actions || ['Verify Form 26AS Part A', 'Reconcile AIS records', 'File rectification if needed'],
+        toolCta: { title: 'Open AIS Reconciliation', path: '/ais' }
       });
+      setActiveChecklist({});
+    } catch {
+      // Fallback matching
+      const p = errorCode.toLowerCase();
+      let fallbackRes: DecodedResult = {
+        codeTitle: `Portal Error Analysis: ${errorCode.slice(0, 30)}...`,
+        severity: 'High',
+        severityColor: 'rose',
+        meaning: 'TDS or income disclosure mismatch detected between Form 26AS/AIS and your filed tax return.',
+        causes: [
+          'Deductor deposited tax under wrong quarter or TAN',
+          'Interest income reported in AIS was omitted from ITR schedule OS',
+          'Portal database processing delay'
+        ],
+        actions: [
+          'Cross-check Form 26AS Part A tax credit ledger',
+          'Reconcile reported bank interest in TaxSaathi AIS Hub',
+          'If data is correct, file Section 154 rectification or contact your deductor'
+        ],
+        toolCta: { title: 'Open AIS Hub', path: '/ais' }
+      };
+
+      if (p.includes('schema') || p.includes('json') || p.includes('xml')) {
+        fallbackRes = errorPresets[1].result;
+      } else if (p.includes('dsc') || p.includes('signature') || p.includes('token')) {
+        fallbackRes = errorPresets[2].result;
+      } else if (p.includes('143') || p.includes('notice') || p.includes('demand')) {
+        fallbackRes = errorPresets[3].result;
+      }
+
+      setDecoded(fallbackRes);
+      setActiveChecklist({});
     }
   };
 
-  return (
-    <Page title="Tax Error Decoder" description="Understand confusing official income tax portal error messages." eyebrow="Troubleshooting">
-      <Card className="p-6">
-        <h2 className="font-display text-lg font-bold text-slate-900">Enter Portal Error Message or Code</h2>
-        <p className="mt-1 text-xs text-slate-500">Paste any message or code from the official portal (e.g. "TDS mismatch", "Filing failed code 104").</p>
-        <div className="mt-4 flex gap-2">
-          <Input value={errorCode} onChange={(e) => setErrorCode(e.target.value)} placeholder="e.g. TDS amount in Form 26AS does not match" className="flex-1" />
-          <Button onClick={decode}>Decode Error <Search size={15} /></Button>
-        </div>
+  const toggleChecklistStep = (index: number) => {
+    setActiveChecklist(prev => ({ ...prev, [index]: !prev[index] }));
+  };
 
-        {decoded && (
-          <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-5 space-y-4 text-xs animate-in">
-            <h3 className="font-display text-base font-bold text-slate-900">{decoded.title}</h3>
-            <div>
-              <p className="font-bold text-slate-700">Likely Meaning:</p>
-              <p className="mt-1 text-slate-600 leading-5">{decoded.meaning}</p>
-            </div>
-            <div>
-              <p className="font-bold text-slate-700">Possible Causes:</p>
-              <ul className="mt-1 list-disc list-inside space-y-1 text-slate-600">
-                {decoded.causes.map((c, i) => <li key={i}>{c}</li>)}
-              </ul>
-            </div>
-            <div>
-              <p className="font-bold text-slate-700">Suggested Next Steps:</p>
-              <ul className="mt-1 list-disc list-inside space-y-1 text-emerald-800 font-medium">
-                {decoded.actions.map((a, i) => <li key={i}>{a}</li>)}
-              </ul>
+  return (
+    <Page title="Tax Error Decoder" description="Understand confusing official income tax portal error messages and follow guided fix steps." eyebrow="Troubleshooting Tool">
+      <div className="space-y-6">
+        {/* Presets Header */}
+        <Card className="p-6 bg-white border-slate-200">
+          <h2 className="font-display text-base font-bold text-slate-900 flex items-center gap-2">
+            <AlertTriangle size={18} className="text-amber-500" />
+            Quick Error Presets (Select to Diagnose)
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">Click any common Income Tax portal error below for instant decoding & action steps.</p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {errorPresets.map((preset) => (
+              <button
+                key={preset.label}
+                onClick={() => handleSelectPreset(preset)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-gold-500 hover:bg-gold-50 hover:text-gold-900 transition text-left"
+              >
+                ⚡ {preset.label}
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        {/* Input & Decoder Card */}
+        <Card className="p-6">
+          <h2 className="font-display text-base font-bold text-slate-900">Paste Custom Error Message or Code</h2>
+          <p className="mt-1 text-xs text-slate-500">Paste error text from the portal, PDF notice, or upload your error log.</p>
+
+          <div className="mt-4 space-y-3">
+            <textarea
+              value={errorCode}
+              onChange={(e) => setErrorCode(e.target.value)}
+              placeholder="e.g. Code 104: TDS credit claimed does not match Form 26AS&#10;or paste any portal message here..."
+              rows={3}
+              className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 placeholder:text-slate-400 resize-none font-mono"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] text-slate-400">Supported formats: Plain Text, Error Codes, JSON Validation Messages</span>
+              <Button onClick={decodeCustom} disabled={!errorCode.trim()} className="bg-slate-900 text-gold-400 hover:bg-slate-800 border border-gold-500/30">
+                Decode Error Diagnostic <Search size={14} className="ml-1" />
+              </Button>
             </div>
           </div>
-        )}
-      </Card>
+
+          {/* Decoded Diagnostic Result */}
+          {decoded && (
+            <div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50/60 p-6 space-y-5 animate-in">
+              <div className="flex items-start justify-between border-b border-slate-200/80 pb-4">
+                <div>
+                  <Badge color={decoded.severityColor}>{decoded.severity}</Badge>
+                  <h3 className="mt-2 font-display text-lg font-bold text-slate-900">{decoded.codeTitle}</h3>
+                </div>
+                {decoded.toolCta && (
+                  <Button onClick={() => navigate(decoded.toolCta!.path)} className="text-xs">
+                    {decoded.toolCta.title} <ArrowRight size={13} className="ml-1" />
+                  </Button>
+                )}
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">Likely Meaning:</p>
+                <p className="mt-1 text-xs text-slate-700 leading-6 bg-white p-3.5 rounded-xl border border-slate-200">{decoded.meaning}</p>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">Possible Root Causes:</p>
+                <ul className="mt-1.5 space-y-1.5 text-xs text-slate-600">
+                  {decoded.causes.map((cause, i) => (
+                    <li key={i} className="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-100">
+                      <span className="font-bold text-amber-600">•</span>
+                      <span>{cause}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold text-slate-900 uppercase tracking-wider">Interactive Resolution Checklist:</p>
+                  <span className="text-[11px] font-semibold text-emerald-700">
+                    {Object.values(activeChecklist).filter(Boolean).length} / {decoded.actions.length} Completed
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {decoded.actions.map((action, i) => {
+                    const isDone = !!activeChecklist[i];
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => toggleChecklistStep(i)}
+                        className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left text-xs transition ${
+                          isDone
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        <span className="mt-0.5 shrink-0 text-emerald-600">
+                          {isDone ? <CheckSquare size={16} /> : <Square size={16} className="text-slate-400" />}
+                        </span>
+                        <span className={isDone ? 'line-through opacity-80' : ''}>{action}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </Card>
+      </div>
     </Page>
   );
 }

@@ -100,6 +100,22 @@ export function ServicesPage() {
             </div>
           );
         })}
+
+        {/* CA & Business Directory banner */}
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-5 shadow-soft">
+          <div>
+            <p className="font-display text-sm font-bold text-slate-900">CA &amp; Business Compliance Directory</p>
+            <p className="mt-0.5 text-xs leading-5 text-slate-500">
+              Explore GST registration, company incorporation, TDS compliance, annual ROC filings, and more — with direct links to official government portals.
+            </p>
+          </div>
+          <Link
+            to="/services-directory"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-800 transition shadow-sm"
+          >
+            Explore Directory <ArrowRight size={13} />
+          </Link>
+        </div>
       </div>
     </Page>
   );

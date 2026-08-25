@@ -40,6 +40,7 @@ export function FloatingAssistant() {
     { label: 'Find my deductions', text: 'Find my deductions', action: { title: 'Deductions Finder', status: 'Opened' as const, statusColor: 'blue' as const, actionText: 'Check Deductions', path: '/deductions' } },
     { label: 'Explain my 26AS', text: 'Explain my 26AS', action: { title: 'Form 26AS & AIS Hub', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'View Tax Credit Ledger', path: '/ais' } },
     { label: 'Decode this tax error', text: 'Decode this tax error', action: { title: 'AI Error Decoder', status: 'Opened' as const, statusColor: 'blue' as const, actionText: 'Decode Error Code', path: '/error-decoder' } },
+    { label: 'CA & Business Directory', text: 'Consult a CA for business compliance', action: { title: 'CA & Business Compliance Directory', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'Open CA Directory', path: '/services-directory' } },
     { label: 'Show tax deadlines', text: 'Show tax deadlines', action: { title: 'Tax Calendar', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'View Deadlines', path: '/tax-calendar' } }
   ];
 
@@ -66,10 +67,21 @@ export function FloatingAssistant() {
     if (!input.trim()) return;
 
     const query = input.trim();
-    const matchedAction = quickActions.find(qa => 
-      query.toLowerCase().includes(qa.label.toLowerCase()) || 
-      qa.label.toLowerCase().includes(query.toLowerCase())
+    const qLower = query.toLowerCase();
+
+    const isGreeting = ['hi', 'hello', 'hey', 'good morning', 'good evening', 'namaste', 'greetings', 'help', 'start'].some(
+      (g) => qLower === g || qLower.startsWith(g + ' ') || qLower.endsWith(' ' + g)
     );
+
+    const matchedAction = isGreeting
+      ? undefined
+      : quickActions.find((qa) => {
+          const labelLower = qa.label.toLowerCase();
+          if (qLower.length <= 3) {
+            return labelLower.split(' ').includes(qLower);
+          }
+          return qLower.includes(labelLower) || labelLower.includes(qLower);
+        });
 
     const userMsg: Message = { id: Date.now().toString(), sender: 'user', text: query };
     setMessages((prev) => [...prev, userMsg]);
@@ -78,28 +90,50 @@ export function FloatingAssistant() {
 
     setTimeout(() => {
       setIsTyping(false);
-      if (matchedAction) {
-        setMessages((prev) => [...prev, {
-          id: (Date.now() + 1).toString(),
-          sender: 'assistant',
-          text: `I've mapped your request "${query}" to our tax tools. Click below to proceed.`,
-          actionCard: matchedAction.action
-        }]);
-      } else {
-        setMessages((prev) => [...prev, {
-          id: (Date.now() + 1).toString(),
-          sender: 'assistant',
-          text: `I understand you're asking about "${query}". You can access all our services through our central directory.`,
-          actionCard: {
-            title: 'Tax Services Directory',
-            status: 'Ready',
-            statusColor: 'emerald',
-            actionText: 'Open Services Hub',
-            path: '/services'
+      if (isGreeting) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            sender: 'assistant',
+            text: `Hello! 👋 How can I help you navigate your taxes today? Ask me about ITR forms, tax regimes, AIS reconciliation, 80C deductions, or CA consultation!`,
+            actionCard: {
+              title: 'Tax Services Hub',
+              status: 'Ready',
+              statusColor: 'emerald',
+              actionText: 'Explore All Tools',
+              path: '/services'
+            }
           }
-        }]);
+        ]);
+      } else if (matchedAction) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            sender: 'assistant',
+            text: `I've mapped your request "${query}" to our tax tools. Click below to proceed.`,
+            actionCard: matchedAction.action
+          }
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            sender: 'assistant',
+            text: `I understand you're asking about "${query}". You can access all our services through our central workspace.`,
+            actionCard: {
+              title: 'Tax Services Hub',
+              status: 'Ready',
+              statusColor: 'emerald',
+              actionText: 'Open Services Hub',
+              path: '/services'
+            }
+          }
+        ]);
       }
-    }, 800);
+    }, 600);
   };
 
   useEffect(() => {

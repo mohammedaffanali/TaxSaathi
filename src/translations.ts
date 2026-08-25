@@ -80,11 +80,13 @@ export const translations: Record<string, Record<string, string>> = {
     // Flat Key Aliases for Landing & Navigation
     overview: 'Overview',
     services: 'Services Hub',
+    caComplianceDirectory: 'CA & Business Compliance Directory',
     taxJourney: 'My Tax Journey',
     taxCalculator: 'Tax Calculator',
     documents: 'Documents',
     findMyItr: 'Find My ITR',
     aisForm26as: 'AIS & Form 26AS',
+    errorDecoder: 'Error Decoder',
     askTaxSaathi: 'Ask TaxSaathi',
     taxGlossary: 'Tax Glossary',
     taxCalendar: 'Tax Calendar',

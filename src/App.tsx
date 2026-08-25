@@ -14,6 +14,8 @@ import {
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { WhatTaxSaathiAddsPage } from '@/pages/WhatTaxSaathiAddsPage';
+import { ServicesDirectoryPage } from '@/pages/ServicesDirectoryPage';
+import { TaxHealthScorePage } from '@/pages/TaxHealthScorePage';
 import { OnboardingWelcome } from '@/components/OnboardingCarousel';
 
 /** Require authentication — redirect to /login if not signed in */
@@ -48,10 +50,12 @@ function AppRoutes() {
 
         {/* Discovery page — accessible from nav/dashboard */}
         <Route path="/what-taxsaathi-adds" element={<Protected><WhatTaxSaathiAddsPage /></Protected>} />
+        <Route path="/tax-health-score" element={<Protected><TaxHealthScorePage /></Protected>} />
 
         {/* Core protected pages */}
         <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
         <Route path="/services" element={<Protected><ServicesPage /></Protected>} />
+        <Route path="/services-directory" element={<Protected><ServicesDirectoryPage /></Protected>} />
         <Route path="/workflow" element={<Protected><Workflow step={1} /></Protected>} />
         <Route path="/workflow/profile" element={<Protected><Workflow step={1} /></Protected>} />
         <Route path="/workflow/itr" element={<Protected><Workflow step={2} /></Protected>} />
