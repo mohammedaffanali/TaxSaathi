@@ -1,51 +1,114 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, X, Send, ArrowRight, Bot, ExternalLink } from 'lucide-react';
+import { Sparkles, X, Send, ArrowRight, Bot } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Badge, Card, Button } from '@/components/ui';
 
-type Message = {
+export type ControlledActionType =
+  | 'OPEN_TAX_JOURNEY'
+  | 'REVIEW_AIS'
+  | 'OPEN_DOCUMENTS'
+  | 'OPEN_CALCULATOR'
+  | 'COMPARE_REGIMES'
+  | 'OPEN_TAX_HEALTH'
+  | 'OPEN_ERROR_DECODER'
+  | 'CHECK_REFUND';
+
+const actionRouteMap: Record<ControlledActionType, { title: string; path: string; btnText: string }> = {
+  OPEN_TAX_JOURNEY: { title: 'My Tax Journey', path: '/workflow', btnText: 'Start Journey' },
+  REVIEW_AIS: { title: 'AIS & 26AS Reconciliation', path: '/ais', btnText: 'Review AIS Mismatch' },
+  OPEN_DOCUMENTS: { title: 'Pre-Filing Document Center', path: '/documents', btnText: 'Check Documents' },
+  OPEN_CALCULATOR: { title: 'Tax Calculator', path: '/calculator', btnText: 'Calculate Tax' },
+  COMPARE_REGIMES: { title: 'Regime Comparison', path: '/comparison', btnText: 'Compare Regimes' },
+  OPEN_TAX_HEALTH: { title: 'Tax Health Score', path: '/tax-health-score', btnText: 'View Health Score' },
+  OPEN_ERROR_DECODER: { title: 'Tax Error Decoder', path: '/error-decoder', btnText: 'Decode Portal Error' },
+  CHECK_REFUND: { title: 'Refund Status Tracker', path: '/refund-tracker', btnText: 'Track Refund' },
+};
+
+interface Message {
   id: string;
   sender: 'user' | 'assistant';
   text: string;
   actionCard?: {
     title: string;
-    status: 'Completed' | 'Opened' | 'Ready' | 'Pending';
-    statusColor: 'emerald' | 'blue' | 'amber' | 'teal';
+    status: string;
+    statusColor: 'emerald' | 'amber' | 'blue' | 'rose';
     actionText: string;
     path: string;
   };
-};
+}
 
 export function FloatingAssistant() {
-  const navigate = useNavigate();
   const { toast } = useApp();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'welcome',
-      sender: 'assistant',
-      text: 'Hi! I’m your TaxSaathi AI Assistant. How can I help you navigate your taxes today?'
-    }
-  ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const quickActions = [
-    { label: 'Find my ITR', text: 'Find my ITR', action: { title: 'ITR Selector Tool', status: 'Opened' as const, statusColor: 'blue' as const, actionText: 'Launch ITR Finder', path: '/itr-finder' } },
-    { label: 'Calculate my tax', text: 'Calculate my tax', action: { title: 'Regime Tax Calculator', status: 'Opened' as const, statusColor: 'blue' as const, actionText: 'Compare Regimes', path: '/calculator' } },
-    { label: 'Add Form 16', text: 'Add Form 16', action: { title: 'Document Center', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'Upload Form 16', path: '/documents' } },
-    { label: 'Check my refund', text: 'Check my refund', action: { title: 'Refund Status Tracker', status: 'Completed' as const, statusColor: 'teal' as const, actionText: 'Track Refund', path: '/refund-tracker' } },
-    { label: 'Find my deductions', text: 'Find my deductions', action: { title: 'Deductions Finder', status: 'Opened' as const, statusColor: 'blue' as const, actionText: 'Check Deductions', path: '/deductions' } },
-    { label: 'Explain my 26AS', text: 'Explain my 26AS', action: { title: 'Form 26AS & AIS Hub', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'View Tax Credit Ledger', path: '/ais' } },
-    { label: 'Decode this tax error', text: 'Decode this tax error', action: { title: 'AI Error Decoder', status: 'Opened' as const, statusColor: 'blue' as const, actionText: 'Decode Error Code', path: '/error-decoder' } },
-    { label: 'CA & Business Directory', text: 'Consult a CA for business compliance', action: { title: 'CA & Business Compliance Directory', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'Open CA Directory', path: '/services-directory' } },
-    { label: 'Show tax deadlines', text: 'Show tax deadlines', action: { title: 'Tax Calendar', status: 'Ready' as const, statusColor: 'emerald' as const, actionText: 'View Deadlines', path: '/tax-calendar' } }
+    {
+      label: 'Find ITR Form',
+      text: 'Which ITR form should I file for salaried income?',
+      action: {
+        title: 'ITR Form Finder',
+        status: 'Recommended',
+        statusColor: 'emerald' as const,
+        actionText: actionRouteMap.OPEN_TAX_JOURNEY.btnText,
+        path: actionRouteMap.OPEN_TAX_JOURNEY.path,
+      },
+    },
+    {
+      label: 'Review AIS Mismatch',
+      text: 'How do I resolve the bank interest discrepancy in AIS?',
+      action: {
+        title: 'AIS Reconciliation',
+        status: 'Action Required',
+        statusColor: 'amber' as const,
+        actionText: actionRouteMap.REVIEW_AIS.btnText,
+        path: actionRouteMap.REVIEW_AIS.path,
+      },
+    },
+    {
+      label: 'Compare Regimes',
+      text: 'Which tax regime saves me more money under AY 2026–27 rules?',
+      action: {
+        title: 'Tax Regime Comparison',
+        status: 'Calculated',
+        statusColor: 'blue' as const,
+        actionText: actionRouteMap.COMPARE_REGIMES.btnText,
+        path: actionRouteMap.COMPARE_REGIMES.path,
+      },
+    },
+    {
+      label: 'Decode Error Code',
+      text: 'What does portal Error Code 104 mean?',
+      action: {
+        title: 'Tax Error Decoder',
+        status: 'Diagnostics',
+        statusColor: 'rose' as const,
+        actionText: actionRouteMap.OPEN_ERROR_DECODER.btnText,
+        path: actionRouteMap.OPEN_ERROR_DECODER.path,
+      },
+    },
   ];
 
-  const handleAction = (text: string, actionDetail: typeof quickActions[0]['action']) => {
-    // Add user message
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 'welcome',
+      sender: 'assistant',
+      text: `Hello! 👋 I am TaxSaathi AI. I can guide you through ITR forms, AIS reconciliation, tax regime optimization, and portal error resolution.`,
+      actionCard: {
+        title: 'Tax Readiness Journey',
+        status: 'AY 2026–27',
+        statusColor: 'emerald',
+        actionText: 'Start Tax Journey',
+        path: '/workflow',
+      },
+    },
+  ]);
+
+  const handleAction = (text: string, actionDetail: Message['actionCard']) => {
     const userMsg: Message = { id: Date.now().toString(), sender: 'user', text };
     setMessages((prev) => [...prev, userMsg]);
     setIsTyping(true);
@@ -55,8 +118,8 @@ export function FloatingAssistant() {
       const assistantMsg: Message = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
-        text: `I can help you with that! Here is the action card to access the ${actionDetail.title}.`,
-        actionCard: actionDetail
+        text: `I can help you with that! Here is the shortcut to ${actionDetail?.title || 'the tool'}.`,
+        actionCard: actionDetail,
       };
       setMessages((prev) => [...prev, assistantMsg]);
     }, 600);
@@ -102,9 +165,9 @@ export function FloatingAssistant() {
               status: 'Ready',
               statusColor: 'emerald',
               actionText: 'Explore All Tools',
-              path: '/services'
-            }
-          }
+              path: '/services',
+            },
+          },
         ]);
       } else if (matchedAction) {
         setMessages((prev) => [
@@ -113,8 +176,8 @@ export function FloatingAssistant() {
             id: (Date.now() + 1).toString(),
             sender: 'assistant',
             text: `I've mapped your request "${query}" to our tax tools. Click below to proceed.`,
-            actionCard: matchedAction.action
-          }
+            actionCard: matchedAction.action,
+          },
         ]);
       } else {
         setMessages((prev) => [
@@ -128,9 +191,9 @@ export function FloatingAssistant() {
               status: 'Ready',
               statusColor: 'emerald',
               actionText: 'Open Services Hub',
-              path: '/services'
-            }
-          }
+              path: '/services',
+            },
+          },
         ]);
       }
     }, 600);
@@ -159,7 +222,7 @@ export function FloatingAssistant() {
                 <h3 className="text-sm font-bold text-white leading-tight">Interactive Assistant</h3>
               </div>
             </div>
-            <button 
+            <button
               onClick={() => setIsOpen(false)}
               className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
               aria-label="Close chat"
@@ -171,15 +234,17 @@ export function FloatingAssistant() {
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
             {messages.map((msg) => (
-              <div 
-                key={msg.id} 
+              <div
+                key={msg.id}
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
-                <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-5 shadow-soft border ${
-                  msg.sender === 'user' 
-                    ? 'bg-slate-900 text-white border-slate-900 rounded-br-none' 
-                    : 'bg-white text-slate-800 border-slate-200 rounded-bl-none'
-                }`}>
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-5 shadow-soft border ${
+                    msg.sender === 'user'
+                      ? 'bg-slate-900 text-white border-slate-900 rounded-br-none'
+                      : 'bg-white text-slate-800 border-slate-200 rounded-bl-none'
+                  }`}
+                >
                   {msg.text}
                 </div>
 
@@ -190,7 +255,7 @@ export function FloatingAssistant() {
                       <h4 className="text-xs font-bold text-slate-800">{msg.actionCard.title}</h4>
                       <Badge color={msg.actionCard.statusColor}>{msg.actionCard.status}</Badge>
                     </div>
-                    <Button 
+                    <Button
                       className="w-full text-[11px] py-1.5 flex items-center justify-center gap-1"
                       onClick={() => {
                         navigate(msg.actionCard!.path);
@@ -204,7 +269,7 @@ export function FloatingAssistant() {
                 )}
               </div>
             ))}
-            
+
             {isTyping && (
               <div className="flex items-center gap-2 text-slate-400 text-xs pl-1">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500 border border-slate-200">
@@ -238,8 +303,8 @@ export function FloatingAssistant() {
               onChange={(e) => setInput(e.target.value)}
               className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
             />
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={!input.trim()}
               className="rounded-xl bg-emerald-600 text-white p-2 hover:bg-emerald-500 disabled:opacity-40 disabled:hover:bg-emerald-600 transition"
               aria-label="Send message"

@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react';
 import {
-  AlertTriangle, BarChart3, Bot, CalendarDays, CheckCircle2,
-  FileText, Globe2, Layers, HeartPulse, Search, ShieldCheck, Sparkles, TrendingUp, Wifi, Zap
+  AlertTriangle, Bot, FileText, Layers, HeartPulse, Search, TrendingUp, Wifi, Zap
 } from 'lucide-react';
 
 export type FeatureCategory = 'TaxSathi Enhancement' | 'TaxSathi Experience' | 'Official Tax Service';

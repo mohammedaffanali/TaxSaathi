@@ -4,14 +4,14 @@ import {
   Search, ShieldCheck, FileCheck2, Database, DollarSign, FileCode, 
   Mail, Settings2, RefreshCw, CalendarDays, ArrowRight 
 } from 'lucide-react';
-import { Badge, Card, IconBox } from '@/components/ui';
+import { IconBox } from '@/components/ui';
 import { Page } from '@/pages';
 
 type ServiceItem = {
   title: string;
   desc: string;
   to: string;
-  icon: any;
+  icon: import('lucide-react').LucideIcon;
   color: 'emerald' | 'blue' | 'amber' | 'rose' | 'teal';
   badge?: string;
   category: 'core' | 'statements' | 'utilities' | 'compliance';

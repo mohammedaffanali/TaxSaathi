@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { calculateTax } from '@/utils';
-import { getTaxpayerData, calculateTaxReadiness, demoTaxpayers, type TaxpayerDataset, type AISMismatchItem, type YoYComparison } from '@/data/mockData';
-import type { AppState, ITRAnswers, Language, Profile, TaxInputs, Theme, ToastItem, ToastType, DocumentItem } from '@/types';
+import { getTaxpayerData, calculateTaxReadiness, type TaxpayerDataset, type AISMismatchItem, type YoYComparison } from '@/data/mockData';
+import type { AppState, ITRAnswers, Language, Profile, TaxInputs, Theme, ToastItem, ToastType } from '@/types';
 
-const defaultUser = getTaxpayerData('demo-arjun-001');
+const defaultUser = getTaxpayerData('demo-rahul-001');
 
 const initialState: AppState = {
-  activeUserId: 'demo-arjun-001',
+  activeUserId: 'demo-rahul-001',
   profile: {
     taxpayerType: defaultUser.profile.employmentType,
     residency: defaultUser.profile.residency,

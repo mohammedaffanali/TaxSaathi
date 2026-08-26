@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Search, ShieldCheck } from 'lucide-react';
-import { Button, Card, Input, Select, Badge } from '@/components/ui';
+import { Button, Card, Input, Select } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { Page } from '@/pages';
 

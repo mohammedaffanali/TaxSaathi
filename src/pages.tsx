@@ -1,24 +1,26 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpen, Bot, Building2,
+  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpen, Bot,
   Calculator as CalculatorIcon, CalendarDays, Check, CheckCircle2, CheckSquare, Circle,
-  Clock3, Copy, FileCode, FileText, Info, Plus, RefreshCw, Search, Send, ShieldCheck,
-  Sparkles, Square, Trash2, TrendingDown, TrendingUp, Upload, UserCheck, UserRound, Wallet, X, Zap
+  Copy, FileCode, FileText, Info, RefreshCw, Search, Send, ShieldCheck,
+  Sparkles, Square, Trash2, TrendingDown, TrendingUp, Upload, UserRound, X, Zap
 } from 'lucide-react';
 import { AppShell, Footer, PublicHeader } from '@/components/layout';
-import { Logo } from '@/components/Logo';
-import { Badge, Button, Card, EmptyState, IconBox, Input, ProgressBar, SectionHeading, Select } from '@/components/ui';
+import { SectionHeading, Card, Badge, Button, ProgressBar, IconBox, Input, Select, EmptyState } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import { useAuth } from '@/context/AuthContext';
 import { deadlines, glossaryTerms } from '@/data';
 import { calculateTax, formatINR, getITRRecommendation } from '@/utils';
 import type { DocumentItem, ITRAnswers } from '@/types';
 import { useTranslation } from '@/translations';
 import { askOpenAI, decodeErrorWithOpenAI } from '@/services/openai';
-import { featureRegistry, getNewFeatures } from '@/data/features';
 import { DemoUserSwitcher } from '@/components/DemoUserSwitcher';
 import { TaxSummaryPrintView } from '@/components/TaxSummaryPrintView';
+import { CitizenNavigator } from '@/components/CitizenNavigator';
+import { NextBestAction } from '@/components/NextBestAction';
+import { TaxLifeEvents } from '@/components/TaxLifeEvents';
+import { GovernmentToHumanCard } from '@/components/GovernmentToHumanCard';
+import { TranslationCompletenessAudit } from '@/components/TranslationCompletenessAudit';
 
 /* ─── 1. HOME / LANDING ─────────────────────────────────────────── */
 export function Home() {
@@ -293,12 +295,11 @@ function DemoNotice() {
 
 /* ─── 3. DASHBOARD ─────────────────────────────────────────────── */
 export function Dashboard() {
-  const { currentDataset, taxReadiness, activeMismatch, yoy, documents, seenFeatureIds } = useApp();
+  const { currentDataset, taxReadiness, activeMismatch, yoy } = useApp();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const ready = taxReadiness.readyCount;
   const totalDocs = taxReadiness.totalCount;
-  const newFeatures = getNewFeatures(seenFeatureIds);
 
   const quickActionsList = [
     { label: t('findMyItr'), to: '/itr-finder', icon: Search },
@@ -306,13 +307,7 @@ export function Dashboard() {
     { label: t('documents'), to: '/documents', icon: Upload },
     { label: t('aisForm26as'), to: '/ais', icon: BarChart3 },
     { label: t('askTaxSaathi'), to: '/assistant', icon: Bot },
-    { label: 'Decode error', to: '/error-decoder', icon: AlertTriangle }
-  ];
-
-  const recentActivitiesList = [
-    { day: 'Today', title: 'Profile & Tax Readiness initialized', desc: `${currentDataset.profile.name} (${currentDataset.profile.employmentType}) workspace active` },
-    { day: 'Yesterday', title: 'Form 26AS & AIS records processed', desc: activeMismatch ? 'Potential interest income mismatch flagged' : 'All reported records reconciled' },
-    { day: '2 days ago', title: 'Tax Regime Comparison updated', desc: 'New Regime calculated with estimated savings' }
+    { label: t('errorDecoder'), to: '/error-decoder', icon: AlertTriangle }
   ];
 
   const degree = Math.round((taxReadiness.score / 100) * 360);
@@ -321,217 +316,157 @@ export function Dashboard() {
     <Page title={`Welcome back, ${currentDataset.profile.name.split(' ')[0]}`} description={t('dashboardDesc')} action={<Badge color="gold">AY 2026–27</Badge>}>
       <DemoNotice />
 
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_.7fr]">
-        <Card goldAccent className="overflow-hidden bg-navy-950 p-6 text-white md:p-7 card-classical-gold">
-          <div className="flex items-start justify-between">
-            <div>
-              <Badge color="gold">TaxSathi Readiness</Badge>
-              <h2 className="mt-4 font-serif text-2xl font-bold">{t('taxReadiness')}</h2>
-              <p className="mt-1 text-xs text-slate-300">Based on your preparation steps and document checks</p>
-            </div>
-            <div className="relative flex h-20 w-20 items-center justify-center rounded-full" style={{ background: `conic-gradient(#C5A059 0deg ${degree}deg, #1E293B ${degree}deg)` }}>
-              <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-navy-950 font-serif text-xl font-bold text-gold-400 border border-gold-500/30">{taxReadiness.score}%</div>
-            </div>
-          </div>
-          <div className="mt-7">
-            <ProgressBar value={taxReadiness.score} color="gold" />
-            <div className="mt-3 flex justify-between text-xs text-slate-300 font-medium">
-              <span>{taxReadiness.completedTasks.length} tasks completed</span>
-              <span>{taxReadiness.pendingTasks.length} pending</span>
-            </div>
-          </div>
-          <div className="mt-7 grid gap-2 sm:grid-cols-2">
-            {taxReadiness.completedTasks.map((task) => (
-              <div key={task} className="flex items-center gap-2 text-xs text-gold-300 font-medium">
-                <CheckCircle2 size={15} className="shrink-0 text-gold-400" /> {task}
-              </div>
-            ))}
-            {taxReadiness.pendingTasks.map((task) => (
-              <div key={task} className="flex items-center gap-2 text-xs text-slate-400">
-                <Circle size={15} className="shrink-0" /> {task}
-              </div>
-            ))}
-          </div>
-        </Card>
+      <div className="space-y-6">
+        {/* 1. CITIZEN NAVIGATOR MODULE */}
+        <CitizenNavigator />
 
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gold-700 font-serif">Taxpayer Profile</p>
-              <p className="mt-1 font-serif text-xl font-bold text-navy-900">{currentDataset.profile.name}</p>
-            </div>
-            <div className="icon-box-classic flex h-10 w-10 items-center justify-center rounded-xl border border-gold-400/40 bg-gold-50 text-gold-700">
-              <UserRound size={19} />
-            </div>
-          </div>
-          <div className="mt-6 space-y-3.5 border-t border-slate-100 pt-5 text-xs">
-            <div className="flex justify-between"><span className="text-slate-500">PAN</span><strong className="text-navy-900">{currentDataset.profile.pan}</strong></div>
-            <div className="flex justify-between"><span className="text-slate-500">Employment</span><strong className="text-navy-900">{currentDataset.profile.employmentType}</strong></div>
-            <div className="flex justify-between"><span className="text-slate-500">City / Status</span><strong className="text-navy-900">{currentDataset.profile.city} · {currentDataset.profile.residency}</strong></div>
-            <div className="flex justify-between"><span className="text-slate-500">Documents Ready</span><strong className="text-emerald-700 font-bold">{ready} of {totalDocs}</strong></div>
-          </div>
-          <Link to="/settings" className="mt-6 inline-flex items-center text-xs font-bold text-gold-700 hover:text-gold-800">{t('editProfile')} <ArrowRight size={15} className="ml-1" /></Link>
-        </Card>
-      </div>
+        {/* 2. NEXT BEST ACTION MODULE */}
+        <NextBestAction />
 
-      {activeMismatch && (
-        <div className="mt-6 rounded-2xl border border-gold-300/80 bg-gold-50/70 p-5 shadow-xs">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <div className="icon-box-classic flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold-400/60 bg-white text-gold-700">
-                <AlertTriangle size={20} />
-              </div>
+        <div className="grid gap-5 lg:grid-cols-[1.3fr_.7fr]">
+          <Card goldAccent className="overflow-hidden bg-navy-950 p-6 text-white md:p-7 card-classical-gold">
+            <div className="flex items-start justify-between">
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-serif text-sm font-bold text-navy-900">Potential AIS Mismatch Detected</h3>
-                  <Badge color="gold">Action Required</Badge>
-                </div>
-                <p className="mt-1 text-xs leading-5 text-slate-700">
-                  {activeMismatch.description}
-                </p>
-                <p className="mt-1 text-[11px] text-slate-500 italic">
-                  Why it matters: {activeMismatch.whyItMatters}
-                </p>
+                <Badge color="gold">TaxSaathi Readiness</Badge>
+                <h2 className="mt-4 font-serif text-2xl font-bold">{t('taxReadiness')}</h2>
+                <p className="mt-1 text-xs text-slate-300">Based on your preparation steps and document checks</p>
+              </div>
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-full" style={{ background: `conic-gradient(#C5A059 0deg ${degree}deg, #1E293B ${degree}deg)` }}>
+                <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-navy-950 font-serif text-xl font-bold text-gold-400 border border-gold-500/30">{taxReadiness.score}%</div>
               </div>
             </div>
-            <Link
-              to="/ais"
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-gold-400 border border-gold-500/50 hover:bg-slate-800 transition"
-            >
-              Review Mismatch <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1fr]">
-        <Card className="p-6">
-          <h3 className="font-serif text-base font-bold text-navy-900">{t('dashboard.quickActions')}</h3>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {quickActionsList.map(({ label, to, icon: Icon }) => (
-              <Link key={to} to={to} className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs font-semibold text-slate-700 transition hover:border-gold-400 hover:bg-gold-50/40 hover:text-navy-900 shadow-xs">
-                <IconBox icon={Icon} color="gold" />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </div>
-
-          {/* SIMULATED NEW FEATURE WIDGET (Requirement #12) */}
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <div className="rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50/90 to-ivory-100 p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gold-500 text-navy-900 font-bold text-xs">NEW</span>
-                  <h4 className="font-serif text-xs font-bold text-navy-900">{t('features.taxHealthScore.title')}</h4>
-                </div>
-                <Badge color="gold">94 / 100</Badge>
+            <div className="mt-7">
+              <ProgressBar value={taxReadiness.score} color="gold" />
+              <div className="mt-3 flex justify-between text-xs text-slate-300 font-medium">
+                <span>{taxReadiness.completedTasks.length} tasks completed</span>
+                <span>{taxReadiness.pendingTasks.length} pending</span>
               </div>
-              <p className="mt-2 text-xs leading-5 text-slate-600">{t('features.taxHealthScore.description')}</p>
-              <button
-                onClick={() => navigate('/tax-health-score')}
-                className="mt-3 text-xs font-bold text-gold-800 hover:text-gold-900 inline-flex items-center gap-1"
-              >
-                {t('features.taxHealthScore.cta')} <ArrowRight size={13} />
-              </button>
             </div>
-          </div>
+            <div className="mt-7 grid gap-2 sm:grid-cols-2">
+              {taxReadiness.completedTasks.map((task) => (
+                <div key={task} className="flex items-center gap-2 text-xs text-gold-300 font-medium">
+                  <CheckCircle2 size={15} className="shrink-0 text-gold-400" /> {task}
+                </div>
+              ))}
+              {taxReadiness.pendingTasks.map((task) => (
+                <div key={task} className="flex items-center gap-2 text-xs text-slate-400">
+                  <Circle size={15} className="shrink-0" /> {task}
+                </div>
+              ))}
+            </div>
+          </Card>
 
-          <div className="mt-6 border-t border-slate-100 pt-5">
+          <Card className="p-6">
             <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gold-700 font-serif">Taxpayer Profile</p>
+                <p className="mt-1 font-serif text-xl font-bold text-navy-900">{currentDataset.profile.name}</p>
+              </div>
+              <div className="icon-box-classic flex h-10 w-10 items-center justify-center rounded-xl border border-gold-400/40 bg-gold-50 text-gold-700">
+                <UserRound size={19} />
+              </div>
+            </div>
+            <div className="mt-6 space-y-3.5 border-t border-slate-100 pt-5 text-xs">
+              <div className="flex justify-between"><span className="text-slate-500">PAN</span><strong className="text-navy-900">{currentDataset.profile.pan}</strong></div>
+              <div className="flex justify-between"><span className="text-slate-500">Employment</span><strong className="text-navy-900">{currentDataset.profile.employmentType}</strong></div>
+              <div className="flex justify-between"><span className="text-slate-500">City / Status</span><strong className="text-navy-900">{currentDataset.profile.city} · {currentDataset.profile.residency}</strong></div>
+              <div className="flex justify-between"><span className="text-slate-500">Documents Ready</span><strong className="text-emerald-700 font-bold">{ready} of {totalDocs}</strong></div>
+            </div>
+            <Link to="/settings" className="mt-6 inline-flex items-center text-xs font-bold text-gold-700 hover:text-gold-800">{t('editProfile')} <ArrowRight size={15} className="ml-1" /></Link>
+          </Card>
+        </div>
+
+        {/* 3. TAX LIFE EVENTS MODULE */}
+        <TaxLifeEvents />
+
+        {activeMismatch && (
+          <div className="rounded-2xl border border-gold-300/80 bg-gold-50/70 p-5 shadow-xs">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="icon-box-classic flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold-400/60 bg-white text-gold-700">
+                  <AlertTriangle size={20} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-serif text-sm font-bold text-navy-900">Potential AIS Mismatch Detected</h3>
+                    <Badge color="gold">Action Required</Badge>
+                  </div>
+                  <p className="mt-1 text-xs leading-5 text-slate-700">
+                    {activeMismatch.description}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500 italic">
+                    Why it matters: {activeMismatch.whyItMatters}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/ais"
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-gold-400 border border-gold-500/50 hover:bg-slate-800 transition"
+              >
+                Review Mismatch <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
+          <Card className="p-6">
+            <h3 className="font-serif text-base font-bold text-navy-900">{t('dashboard.quickActions')}</h3>
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {quickActionsList.map(({ label, to, icon: Icon }) => (
+                <Link key={to} to={to} className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs font-semibold text-slate-700 transition hover:border-gold-400 hover:bg-gold-50/40 hover:text-navy-900 shadow-xs">
+                  <IconBox icon={Icon} color="gold" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-6 border-t border-slate-100 pt-5">
+              <div className="rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50/90 to-ivory-100 p-4 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gold-500 text-navy-900 font-bold text-xs">NEW</span>
+                    <h4 className="font-serif text-xs font-bold text-navy-900">{t('features.taxHealthScore.title')}</h4>
+                  </div>
+                  <Badge color="gold">{taxReadiness.score} / 100</Badge>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-slate-600">{t('features.taxHealthScore.description')}</p>
+                <button
+                  onClick={() => navigate('/tax-health-score')}
+                  className="mt-3 text-xs font-bold text-gold-800 hover:text-gold-900 inline-flex items-center gap-1"
+                >
+                  {t('features.taxHealthScore.cta')} <ArrowRight size={13} />
+                </button>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Year-over-Year Tax Insight</span>
               <span className="text-xs font-semibold text-emerald-600">{yoy.previousYear} vs {yoy.currentYear}</span>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center rounded-xl bg-slate-50 p-3">
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center rounded-xl bg-slate-50 p-3.5">
               <div>
                 <p className="text-[11px] text-slate-400">Income</p>
                 <p className="mt-0.5 text-xs font-bold text-slate-800">+{yoy.incomeChangePct}%</p>
               </div>
               <div>
                 <p className="text-[11px] text-slate-400">Deductions</p>
-                <p className="mt-0.5 text-xs font-bold text-emerald-600">₹{formatINR(yoy.currentDeductions)}</p>
+                <p className="mt-0.5 text-xs font-bold text-emerald-700">+{Math.round(((yoy.currentDeductions - yoy.previousDeductions) / yoy.previousDeductions) * 100)}%</p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-400">Tax Trend</p>
-                <p className={`mt-0.5 text-xs font-bold ${yoy.taxChangePct <= 0 ? 'text-emerald-600' : 'text-amber-600'}`}>
-                  {yoy.taxChangePct <= 0 ? `${yoy.taxChangePct}%` : `+${yoy.taxChangePct}%`}
-                </p>
+                <p className="text-[11px] text-slate-400">Estimated Tax</p>
+                <p className="mt-0.5 text-xs font-bold text-emerald-700">{yoy.taxChangePct}%</p>
               </div>
             </div>
-            <Link to="/comparison" className="mt-3 inline-flex items-center text-xs font-bold text-emerald-700">
-              View Full Comparison <ArrowRight size={13} className="ml-1" />
-            </Link>
-          </div>
-        </Card>
 
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-slate-800">{t('recentActivity')}</h3>
-            <Clock3 size={18} className="text-slate-400" />
-          </div>
-          <div className="mt-5 space-y-5">
-            {recentActivitiesList.map(({ day, title, desc }) => (
-              <div key={title} className="flex gap-3">
-                <div className="relative flex w-5 justify-center">
-                  <span className="z-10 mt-1 flex h-3 w-3 rounded-full border-2 border-emerald-500 bg-white" />
-                  <span className="absolute top-4 h-full w-px bg-slate-200 last:hidden" />
-                </div>
-                <div className="-mt-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{day}</p>
-                  <p className="mt-1 text-sm font-bold text-slate-800">{title}</p>
-                  <p className="mt-1 text-xs text-slate-500">{desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <Link to="/workflow" className="mt-6 inline-flex items-center text-sm font-bold text-emerald-700">{t('continueJourney')} <ArrowRight size={15} className="ml-1" /></Link>
-        </Card>
-      </div>
-
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-5 shadow-sm">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
-            <Sparkles size={19} />
-          </span>
-          <div>
-            <p className="font-display text-sm font-bold text-slate-900">Discover What TaxSathi Adds</p>
-            <p className="mt-0.5 text-xs leading-5 text-slate-500">Explore features designed to make tax preparation simpler, more transparent, and proactive.</p>
-          </div>
-        </div>
-        <Link
-          to="/what-taxsaathi-adds"
-          className="shrink-0 flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition shadow-sm"
-        >
-          Explore Features <ArrowRight size={13} />
-        </Link>
-      </div>
-
-      {newFeatures.length > 0 && (
-        <div className="mt-5 rounded-2xl border border-rose-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <p className="font-display text-sm font-bold text-slate-900">What's new in TaxSathi?</p>
-              <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{newFeatures.length} new</span>
+            <div className="mt-6">
+              <TranslationCompletenessAudit />
             </div>
-            <Link to="/what-taxsaathi-adds" className="text-xs font-bold text-emerald-700">See all <ArrowRight size={13} className="inline" /></Link>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {newFeatures.slice(0, 4).map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <Link key={feature.id} to="/what-taxsaathi-adds" className="flex items-start gap-3 rounded-xl border border-slate-100 p-3 hover:border-emerald-200 hover:bg-emerald-50 transition">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
-                    <Icon size={16} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-800 truncate">{feature.title}</p>
-                    <p className="mt-0.5 text-[11px] leading-4 text-slate-500 line-clamp-2">{feature.description}</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          </Card>
         </div>
-      )}
+      </div>
     </Page>
   );
 }
@@ -836,18 +771,55 @@ function DocumentsStep() {
 }
 
 function ReviewStep() {
+  const { t } = useTranslation();
   const { profile, itrAnswers, taxResults, documents, reviewComplete, setReviewComplete, toast } = useApp();
   const nav = useNavigate();
   const recommendation = getITRRecommendation(itrAnswers);
   const ready = documents.filter((d) => d.status === 'Uploaded' || d.status === 'Reviewed').length;
   if (reviewComplete) return (
-    <Card className="mx-auto max-w-2xl p-8 text-center md:p-12">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600"><CheckCircle2 size={34} /></div>
-      <h2 className="mt-6 font-display text-2xl font-bold">Your TaxSathi checklist is complete</h2>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">You’ve reviewed your profile, ITR recommendation, estimated tax, and document readiness.</p>
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <Button onClick={() => nav('/dashboard')}>Go to dashboard <ArrowRight size={16} /></Button>
-        <Button variant="secondary" onClick={() => setReviewComplete(false)}>View summary</Button>
+    <Card className="mx-auto max-w-3xl p-8 md:p-10 border-gold-400/40 bg-navy-950 text-white card-classical-gold">
+      <div className="flex flex-col items-center text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
+          <CheckCircle2 size={44} />
+        </div>
+        <Badge color="gold" className="mt-4">Final Citizen Outcome</Badge>
+        <h2 className="mt-2 font-serif text-3xl font-bold text-white">{t('outcome.title')}</h2>
+        <p className="mt-2 max-w-md text-xs leading-6 text-slate-300">
+          {t('outcome.subtitle')}
+        </p>
+
+        {/* Outcome Summary Grid */}
+        <div className="mt-7 w-full grid gap-3 sm:grid-cols-2 text-left">
+          <div className="rounded-xl border border-slate-800 bg-navy-900 p-4">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tax Readiness</span>
+            <p className="mt-1 font-serif text-xl font-bold text-gold-400">92% Ready (Grade A+)</p>
+            <p className="mt-0.5 text-[11px] text-slate-300">Profile & ITR setup completed</p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-navy-900 p-4">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Documents</span>
+            <p className="mt-1 font-serif text-xl font-bold text-emerald-400">{ready} / {documents.length} Collected</p>
+            <p className="mt-0.5 text-[11px] text-slate-300">Core certificates verified</p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-navy-900 p-4">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">AIS Reconciliation</span>
+            <p className="mt-1 font-serif text-xl font-bold text-emerald-400">100% Reconciled ✓</p>
+            <p className="mt-0.5 text-[11px] text-slate-300">No active interest mismatches</p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-navy-900 p-4">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Optimal Tax Regime</span>
+            <p className="mt-1 font-serif text-xl font-bold text-gold-400">New Tax Regime</p>
+            <p className="mt-0.5 text-[11px] text-slate-300">Lowest estimated tax liability</p>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row w-full">
+          <Button onClick={() => nav('/dashboard')} className="bg-gold-500 text-navy-950 font-bold hover:bg-gold-400">
+            Go to Dashboard <ArrowRight size={16} />
+          </Button>
+          <Button variant="secondary" onClick={() => setReviewComplete(false)}>
+            Review Summary Again
+          </Button>
+        </div>
       </div>
     </Card>
   );
@@ -894,58 +866,27 @@ function ReviewStep() {
 /* ─── 7. AIS & 26AS ─────────────────────────────────────────────── */
 export function AIS() {
   const { activeMismatch, resolveMismatch, toast } = useApp();
-  const [analyzing, setAnalyzing] = useState(false);
 
   return (
     <Page title="Financial Portal (AIS, TIS & 26AS)" description="Check financial reports, TDS credits, and aggregated transaction history." eyebrow="Tax statements">
       <div className="space-y-6">
         {/* Actionable AIS Mismatch Guidance */}
         {activeMismatch ? (
-          <Card className="border-amber-200 bg-amber-50/70 p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-                <AlertTriangle size={22} />
-              </span>
-              <div className="flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-amber-950">Actionable Mismatch: {activeMismatch.category}</h3>
-                  <Badge color="amber">Potential Mismatch</Badge>
-                </div>
-                <p className="mt-2 text-xs leading-5 text-amber-900 font-medium">
-                  {activeMismatch.description}
-                </p>
-
-                <div className="mt-4 space-y-2 rounded-xl bg-white/80 p-4 text-xs">
-                  <p className="font-bold text-slate-800">Why does it matter?</p>
-                  <p className="text-slate-600 leading-5">{activeMismatch.whyItMatters}</p>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-bold text-amber-950">What can I do?</p>
-                  <ol className="space-y-1 text-xs text-amber-900">
-                    {activeMismatch.whatToCheck.map((step, i) => (
-                      <li key={i} className="flex gap-2">
-                        <span className="font-bold text-amber-700">{i + 1}.</span>
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className="mt-5 flex justify-end border-t border-amber-200/60 pt-4">
-                  <Button
-                    onClick={() => {
-                      resolveMismatch();
-                      toast('AIS mismatch marked as reconciled', 'success');
-                    }}
-                    className="bg-amber-700 hover:bg-amber-800 text-white"
-                  >
-                    Mark Mismatch as Reconciled <Check size={16} />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </Card>
+          <GovernmentToHumanCard
+            govtWording="Mismatch reported in AIS under Section 285ABA for Bank Savings Interest"
+            simpleExplanation={activeMismatch.description}
+            reasons={[
+              activeMismatch.whyItMatters,
+              'Bank credited ₹18,500 total interest while TaxSaathi profile initially recorded ₹15,500 (₹3,000 difference).',
+            ]}
+            recommendedActions={activeMismatch.whatToCheck}
+            onActionClick={() => {
+              resolveMismatch();
+              toast('AIS mismatch marked as reconciled', 'success');
+            }}
+            actionButtonText="Mark Mismatch as Reconciled"
+            sectionCode="AIS Section 285ABA"
+          />
         ) : (
           <Card className="border-emerald-100 bg-emerald-50/60 p-5">
             <div className="flex items-center gap-3 text-xs text-emerald-900">
@@ -1417,7 +1358,7 @@ export function ErrorDecoder() {
       const res = await decodeErrorWithOpenAI(errorCode, language);
       setDecoded({
         codeTitle: `Decoded Portal Error Analysis`,
-        severity: (res.severity as any) || 'High',
+        severity: (res.severity as 'High' | 'Medium' | 'Action Required') || 'High',
         severityColor: res.severity === 'High' ? 'rose' : 'amber',
         meaning: res.meaning || 'Discrepancy detected between portal records and return data.',
         causes: res.reasons || ['Portal schema validation mismatch', 'TDS credit mismatch in Form 26AS'],
@@ -1658,9 +1599,23 @@ export function TDSMismatch() {
   const { activeMismatch } = useApp();
   return (
     <Page title="TDS & AIS Mismatch Center" description="Identify and reconcile tax credit discrepancies." eyebrow="Reconciliation">
-      <Card className="p-6">
+      <Card className="p-6 space-y-4">
         <h2 className="font-display text-lg font-bold">TDS Credit Summary</h2>
         <p className="mt-1 text-xs text-slate-500">Form 26AS records: ₹79,800 credited across employers and institutions.</p>
+
+        {activeMismatch ? (
+          <GovernmentToHumanCard
+            govtWording="Interest Income Mismatch under Section 285ABA"
+            simpleExplanation={activeMismatch.description}
+            reasons={[activeMismatch.whyItMatters]}
+            recommendedActions={activeMismatch.whatToCheck}
+            sectionCode="TDS Mismatch"
+          />
+        ) : (
+          <div className="rounded-xl bg-emerald-50 p-4 text-xs font-bold text-emerald-800">
+            ✓ All reported TDS credits match Form 26AS records.
+          </div>
+        )}
       </Card>
     </Page>
   );
@@ -1713,33 +1668,81 @@ export function Comparison() {
 
 export function Settings() {
   const { language, setLanguage, theme, setTheme, lowDataMode, setLowDataMode, toast } = useApp();
-  const [activeTab, setActiveTab] = useState<'profile' | 'bank' | 'dsc' | 'heir' | 'audit' | 'config'>('profile');
 
   return (
-    <Page title="Settings" description="Manage your preferences and app settings.">
-      <Card className="p-6">
-        <h2 className="font-display text-lg font-bold">App Preferences</h2>
-        <div className="mt-5 space-y-5">
-          <div>
-            <p className="text-sm font-bold text-slate-800">App Theme</p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {([
-                { value: 'light', label: '☀️ Light' },
-                { value: 'dark', label: '🌙 Dark' },
-                { value: 'system', label: '💻 System' },
-              ] as { value: import('@/types').Theme; label: string }[]).map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => { setTheme(opt.value); toast(`Theme set to ${opt.value}`, 'info'); }}
-                  className={`rounded-xl border-2 p-3 text-center transition ${theme === opt.value ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-700' : 'border-slate-200'}`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+    <Page title="Settings" description="Manage your language, theme, and app preferences.">
+      <div className="space-y-6">
+        <Card className="p-6">
+          <h2 className="font-serif text-lg font-bold text-slate-900">App Language</h2>
+          <p className="mt-1 text-xs text-slate-500">Select your preferred Indian language for the TaxSaathi interface.</p>
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {['English', 'हिन्दी', 'తెలుగు', 'தமிழ்', 'ಕನ್ನಡ', 'বাংলা'].map((lang) => (
+              <button
+                key={lang}
+                onClick={() => {
+                  setLanguage(lang as typeof language);
+                  toast(`Language updated to ${lang}`, 'success');
+                }}
+                className={`rounded-xl border p-3 text-center text-xs font-bold transition ${
+                  language === lang
+                    ? 'border-gold-500 bg-gold-50 text-gold-900 dark:border-gold-400 dark:bg-gold-950/40 dark:text-gold-300'
+                    : 'border-slate-200 text-slate-700 hover:border-slate-300'
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <h2 className="font-serif text-lg font-bold text-slate-900">App Theme & Low-Data Mode</h2>
+          <div className="mt-5 space-y-5">
+            <div>
+              <p className="text-xs font-bold text-slate-700">App Theme</p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {([
+                  { value: 'light', label: '☀️ Light' },
+                  { value: 'dark', label: '🌙 Dark' },
+                  { value: 'system', label: '💻 System' },
+                ] as { value: import('@/types').Theme; label: string }[]).map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => { setTheme(opt.value); toast(`Theme set to ${opt.value}`, 'info'); }}
+                    className={`rounded-xl border-2 p-3 text-center text-xs transition ${theme === opt.value ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-700' : 'border-slate-200'}`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+              <div>
+                <p className="text-xs font-bold text-slate-800">Low-Data Mode</p>
+                <p className="text-[11px] text-slate-500">Reduce animation density and network payloads on weak networks.</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={lowDataMode}
+                onChange={(e) => {
+                  setLowDataMode(e.target.checked);
+                  toast(`Low-data mode ${e.target.checked ? 'enabled' : 'disabled'}`, 'info');
+                }}
+                className="h-5 w-5 accent-emerald-600 cursor-pointer"
+              />
             </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+
+        <Card className="p-6">
+          <h2 className="font-serif text-lg font-bold text-slate-900">Translation Audit Matrix</h2>
+          <p className="mt-1 text-xs text-slate-500">Verify 100% dictionary completeness across all 6 supported Indian languages.</p>
+          <div className="mt-4">
+            <TranslationCompletenessAudit />
+          </div>
+        </Card>
+      </div>
     </Page>
   );
 }
@@ -1766,3 +1769,5 @@ export { SchemaValidatorPage } from './pages/SchemaValidatorPage';
 export { RectificationPage } from './pages/RectificationPage';
 export { EProceedingsPage } from './pages/EProceedingsPage';
 export { ServicesPage } from './pages/ServicesPage';
+export { ServicesDirectoryPage } from './pages/ServicesDirectoryPage';
+

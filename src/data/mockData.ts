@@ -86,37 +86,37 @@ export interface TaxpayerDataset {
   notifications: AppNotification[];
 }
 
-// ─── 1. PRIMARY DEMO USER: Arjun Mehta ─────────────────────────────
-const arjunData: TaxpayerDataset = {
+// ─── 1. PRIMARY CANONICAL DEMO CITIZEN: Rahul Sharma ─────────────────────────────
+const rahulSharmaData: TaxpayerDataset = {
   profile: {
-    id: 'demo-arjun-001',
-    name: 'Arjun Mehta',
+    id: 'demo-rahul-001',
+    name: 'Rahul Sharma',
     age: 29,
     occupation: 'Software Engineer',
-    city: 'Hyderabad',
+    city: 'Bengaluru',
     employmentType: 'Salaried',
     residency: 'Resident',
     pan: 'ABCDE1234F',
     assessmentYear: 'AY 2026–27',
   },
   income: {
-    salary: 1240000,
-    bankInterest: 38500,
-    dividend: 12000,
-    otherIncome: 8000,
+    salary: 840000,
+    bankInterest: 18500,
+    dividend: 5000,
+    otherIncome: 0,
     rentalIncome: 0,
     capitalGains: 0,
-    totalGrossIncome: 1298500,
+    totalGrossIncome: 863500,
   },
   mismatch: {
     id: 'ais-mismatch-interest-01',
     category: 'Interest Income',
-    source: 'HDFC Bank SB A/c (••••4821)',
-    reportedAmount: 38500,
-    recordedAmount: 35500,
+    source: 'HDFC Bank Savings A/c (••••4821)',
+    reportedAmount: 18500,
+    recordedAmount: 15500,
     difference: 3000,
     status: 'Action Required',
-    description: 'Interest income reported in AIS (₹38,500) differs from the amount currently recorded in TaxSathi (₹35,500).',
+    description: 'Interest income reported in AIS (₹18,500) differs from the amount currently recorded in TaxSaathi (₹15,500).',
     whyItMatters: 'Tax authorities receive AIS reports directly from banks. Discrepancies should be reconciled before filing to avoid automated notice flags.',
     whatToCheck: [
       'Download your full annual bank account interest statement from online banking.',
@@ -124,32 +124,32 @@ const arjunData: TaxpayerDataset = {
       'Verify Form 26AS tax credit records for TDS deducted under Section 194A.',
     ],
     recommendedActions: [
-      'Update recorded interest figure in TaxSathi to match AIS statement.',
+      'Update recorded interest figure in TaxSaathi to match AIS statement.',
       'Submit feedback on the official portal if bank reported incorrect figures.',
     ],
   },
   documents: [
-    { id: 'form16', name: 'Form 16', description: 'Salary and TDS certificate from employer', status: 'Reviewed', filename: 'Form16_ArjunMehta_2025-26.pdf' },
+    { id: 'form16', name: 'Form 16', description: 'Salary and TDS certificate from employer', status: 'Reviewed', filename: 'Form16_RahulSharma_2025-26.pdf' },
     { id: '26as', name: 'Form 26AS', description: 'Consolidated tax credit statement from department', status: 'Reviewed', filename: 'Form26AS_AY2026-27.pdf' },
     { id: 'ais', name: 'Annual Information Statement (AIS)', description: 'Financial transactions reported by institutions', status: 'Needed' },
     { id: 'investments', name: 'Investment Proofs (80C & 80D)', description: 'ELSS, PPF and health insurance premium receipts', status: 'Reviewed', filename: '80C_80D_Receipts.zip' },
     { id: 'bank', name: 'Bank Interest Certificate', description: 'Interest statement from savings and FDs', status: 'Reviewed', filename: 'HDFC_InterestCert_FY25.pdf' },
-    { id: 'home-loan', name: 'Home Loan Interest Certificate', description: 'Principal & interest breakdown from lender', status: 'Needed' },
+    { id: 'home-loan', name: 'Home Loan Interest Certificate', description: 'Principal & interest breakdown from lender', status: 'Reviewed', filename: 'HomeLoan_InterestCert.pdf' },
     { id: 'donation', name: 'Donation Receipts (80G)', description: 'Eligible charitable organization receipts', status: 'Optional' },
   ],
   yoy: {
     previousYear: 'AY 2025–26',
     currentYear: 'AY 2026–27',
-    previousIncome: 1140000,
-    currentIncome: 1298500,
-    previousDeductions: 180000,
-    currentDeductions: 195000,
-    previousTDS: 78000,
-    currentTDS: 79800,
-    previousTax: 142000,
-    currentTax: 121000,
-    incomeChangePct: 13.9,
-    taxChangePct: -14.8,
+    previousIncome: 760000,
+    currentIncome: 863500,
+    previousDeductions: 160000,
+    currentDeductions: 185000,
+    previousTDS: 62000,
+    currentTDS: 72000,
+    previousTax: 58000,
+    currentTax: 42500,
+    incomeChangePct: 13.6,
+    taxChangePct: -26.7,
   },
   deductionOpportunities: [
     {
@@ -413,10 +413,10 @@ const rahulData: TaxpayerDataset = {
 };
 
 // ─── Central Mock Registry ─────────────────────────────────────────
-export const demoTaxpayers: TaxpayerDataset[] = [arjunData, priyaData, rahulData];
+export const demoTaxpayers: TaxpayerDataset[] = [rahulSharmaData, priyaData, rahulData];
 
 export function getTaxpayerData(userId: string): TaxpayerDataset {
-  return demoTaxpayers.find((t) => t.profile.id === userId) || arjunData;
+  return demoTaxpayers.find((t) => t.profile.id === userId) || rahulSharmaData;
 }
 
 /** Calculate Tax Readiness score dynamically based on dataset state */

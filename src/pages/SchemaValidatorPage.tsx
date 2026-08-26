@@ -32,7 +32,8 @@ export function SchemaValidatorPage() {
       setValidated(true);
 
       const foundErrors: ValidationError[] = [];
-      let parsed: any = null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let parsed: Record<string, any> | null = null;
 
       // 1. JSON/XML Syntax Check
       try {
@@ -44,11 +45,12 @@ export function SchemaValidatorPage() {
         } else {
           parsed = JSON.parse(value);
         }
-      } catch (err: any) {
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : String(err);
         setErrors([{
           rule: 'Syntax Validation',
           severity: 'Error',
-          message: `Document parsing failed: ${err.message}. Please verify syntax is valid JSON or XML.`,
+          message: `Document parsing failed: ${errMsg}. Please verify syntax is valid JSON or XML.`,
         }]);
         toast('Syntax validation failed', 'error');
         return;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, ArrowRight, PhoneCall, Mail, FileText, Building2, BadgeCheck, BookOpen, BarChart3, Briefcase, UserCheck, Scale, Globe, Search, Star, CheckCircle2, X, Calendar, Clock, User } from 'lucide-react';
+import { ExternalLink, ArrowRight, FileText, Building2, BadgeCheck, BookOpen, BarChart3, Briefcase, UserCheck, Scale, Globe, Search, Star, CheckCircle2, X, Clock } from 'lucide-react';
 import { Badge, Card, IconBox, Button, Input } from '@/components/ui';
 import { Page } from '@/pages';
 import { useApp } from '@/context/AppContext';
@@ -11,7 +11,7 @@ interface DirectoryService {
   id: string;
   title: string;
   description: string;
-  icon: any;
+  icon: import('lucide-react').LucideIcon;
   color: 'emerald' | 'blue' | 'amber' | 'rose' | 'teal';
   badge?: string;
   category: 'registration' | 'compliance' | 'advisory' | 'filing';

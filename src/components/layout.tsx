@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { FloatingAssistant } from '@/components/FloatingAssistant';
-import { AlertTriangle, ArrowRight, BarChart3, BookOpen, Building2, Calculator, CalendarDays, ChevronDown, FileText, Gauge, Home, LayoutGrid, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, X } from 'lucide-react';
-import { Logo as LogoMark } from '@/components/Logo';
+import { AlertTriangle, ArrowRight, BarChart3, BookOpen, Building2, Calculator, CalendarDays, ChevronDown, FileText, Gauge, Home, LayoutGrid, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, ShieldCheck, X } from 'lucide-react';
+import { Logo as MainLogo } from '@/components/Logo';
 import { cn } from '@/utils';
 import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/context/AuthContext';
@@ -21,14 +21,15 @@ const toolLinks = [
   { to: '/itr-finder', label: 'Find My ITR', icon: Search },
   { to: '/ais', label: 'AIS & Form 26AS', icon: BarChart3 },
   { to: '/error-decoder', label: 'Error Decoder', icon: AlertTriangle },
+  { to: '/refund-tracker', label: 'Refund Tracker', icon: RefreshCw },
   { to: '/assistant', label: 'Ask TaxSaathi', icon: MessageCircle },
   { to: '/glossary', label: 'Tax Glossary', icon: BookOpen }
 ];
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 group">
-      <LogoMark light={light} />
+    <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+      <MainLogo light={light} />
     </Link>
   );
 }
@@ -78,7 +79,7 @@ export function PublicHeader() {
 }
 
 export function AppHeader({ onMenu }: { onMenu: () => void }) {
-  const { user, signOut } = useAuth();
+  const { signOut } = useAuth();
   const { language, setLanguage, currentDataset, toast } = useApp();
   const { t } = useTranslation();
   const [langOpen, setLangOpen] = useState(false);
@@ -92,7 +93,7 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs">
-      <div className="flex h-[68px] items-center justify-between px-4 md:px-7">
+      <div className="flex h-[60px] items-center justify-between px-4 md:px-7">
         <div className="flex items-center gap-3">
           <button className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" onClick={onMenu} aria-label="Open navigation"><Menu size={21} /></button>
           <Logo />
@@ -174,6 +175,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     'Find My ITR': 'findMyItr',
     'AIS & Form 26AS': 'aisForm26as',
     'Error Decoder': 'errorDecoder',
+    'Refund Tracker': 'refundTracker',
     'Ask TaxSaathi': 'askTaxSaathi',
     'Tax Glossary': 'taxGlossary',
     'Tax calendar': 'taxCalendar',

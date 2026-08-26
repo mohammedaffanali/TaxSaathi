@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ShieldCheck, AlertTriangle, FileText, Send } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ShieldCheck, FileText, Send } from 'lucide-react';
 import { Button, Card, Select, Badge } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { Page } from '@/pages';

@@ -31,7 +31,7 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 /* ─── Section wrapper ────────────────────────────────────────────── */
-function PrintSection({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) {
+function PrintSection({ title, icon: Icon, children }: { title: string; icon: import('lucide-react').LucideIcon; children: React.ReactNode }) {
   return (
     <div className="mb-6 break-inside-avoid">
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2 mb-3">
