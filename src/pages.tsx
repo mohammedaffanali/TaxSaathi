@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpen, Bot,
   Calculator as CalculatorIcon, CalendarDays, Check, CheckCircle2, CheckSquare, Circle,
-  Copy, FileCode, FileText, Info, RefreshCw, Search, Send, ShieldCheck,
+  Copy, FileCode, FileText, HeartPulse, Info, RefreshCw, Search, Send, ShieldCheck,
   Sparkles, Square, Trash2, TrendingDown, TrendingUp, Upload, UserRound, X, Zap
 } from 'lucide-react';
 import { AppShell, Footer, PublicHeader } from '@/components/layout';
@@ -319,10 +319,59 @@ export function Dashboard() {
       <DemoNotice />
 
       <div className="space-y-6">
-        {/* 1. CITIZEN NAVIGATOR MODULE */}
+        {/* 1. TOP TAX HEALTH SCORE PROMINENT MONITOR (REPOSITIONED TO TOP HERO SECTION) */}
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-gold-400/60 bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 p-5 shadow-lg text-white card-classical-gold"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <div className="icon-box-classic flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-gold-400/60 bg-navy-800 text-gold-400 shadow-sm">
+                <HeartPulse size={24} className="animate-pulse text-gold-400" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="flex h-5 items-center rounded-full bg-gold-500/20 px-2.5 text-[10px] font-bold uppercase tracking-wider text-gold-300 border border-gold-400/40">
+                    Real-Time Compliance
+                  </span>
+                  <h3 className="font-serif text-base font-bold text-white">{t('features.taxHealthScore.title')}</h3>
+                </div>
+                <p className="text-xs leading-5 text-slate-300">
+                  {t('features.taxHealthScore.description')}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-slate-400 font-medium">
+                  <span>AIS Status: <strong className={activeMismatch ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>{activeMismatch ? 'Mismatch Pending (₹3,000)' : 'Reconciled ✓'}</strong></span>
+                  <span>Documents: <strong className="text-emerald-400 font-bold">{ready}/{totalDocs} Ready</strong></span>
+                  <span>Regime: <strong className="text-gold-300 font-bold">New Regime (Optimal)</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-between sm:flex-col sm:items-end gap-3 pt-2 sm:pt-0 border-t border-slate-800 sm:border-0">
+              <div className="flex items-center gap-2">
+                <Badge color="gold" className="text-xs py-1 px-3 font-bold font-serif">
+                  {taxReadiness.score} / 100
+                </Badge>
+                <span className="text-xs font-serif font-bold text-gold-400 sm:hidden">Health Score</span>
+              </div>
+              <button
+                onClick={() => navigate('/tax-health-score')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 px-4 py-2 text-xs font-bold text-navy-950 transition hover:bg-gold-400 shadow-sm border border-gold-400/60"
+              >
+                {t('features.taxHealthScore.cta')} <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+          <div className="mt-4">
+            <ProgressBar value={taxReadiness.score} color="gold" />
+          </div>
+        </div>
+
+        {/* 2. CITIZEN NAVIGATOR MODULE */}
         <CitizenNavigator />
 
-        {/* 2. NEXT BEST ACTION MODULE */}
+        {/* 3. NEXT BEST ACTION MODULE */}
         <NextBestAction />
 
         <div className="grid gap-5 lg:grid-cols-[1.3fr_.7fr]">
@@ -421,25 +470,6 @@ export function Dashboard() {
                   <span>{label}</span>
                 </Link>
               ))}
-            </div>
-
-            <div className="mt-6 border-t border-slate-100 pt-5">
-              <div className="rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50/90 to-ivory-100 p-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gold-500 text-navy-900 font-bold text-xs">NEW</span>
-                    <h4 className="font-serif text-xs font-bold text-navy-900">{t('features.taxHealthScore.title')}</h4>
-                  </div>
-                  <Badge color="gold">{taxReadiness.score} / 100</Badge>
-                </div>
-                <p className="mt-2 text-xs leading-5 text-slate-600">{t('features.taxHealthScore.description')}</p>
-                <button
-                  onClick={() => navigate('/tax-health-score')}
-                  className="mt-3 text-xs font-bold text-gold-800 hover:text-gold-900 inline-flex items-center gap-1"
-                >
-                  {t('features.taxHealthScore.cta')} <ArrowRight size={13} />
-                </button>
-              </div>
             </div>
           </Card>
 

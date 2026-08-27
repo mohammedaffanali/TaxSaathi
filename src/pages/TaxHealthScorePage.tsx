@@ -108,10 +108,7 @@ export function TaxHealthScorePage() {
       eyebrow="Tax Readiness Diagnostics"
     >
       <div className="space-y-8">
-        {/* Next Best Action Card */}
-        <NextBestAction />
-
-        {/* Main Score Overview Card */}
+        {/* Main Score Overview Card (Top Prominent Hero Placement) */}
         <Card goldAccent className="overflow-hidden bg-navy-950 p-6 text-white md:p-8 card-classical-gold">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-3">
@@ -193,6 +190,9 @@ export function TaxHealthScorePage() {
             </div>
           )}
         </Card>
+
+        {/* Next Best Action Card */}
+        <NextBestAction />
 
         {/* Itemized Readiness Checklist */}
         <Card className="p-6">
