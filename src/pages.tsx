@@ -302,6 +302,7 @@ export function Dashboard() {
   const totalDocs = taxReadiness.totalCount;
 
   const quickActionsList = [
+    { label: t('dashboard.discoverAddsTitle'), to: '/what-taxsaathi-adds', icon: Sparkles },
     { label: t('findMyItr'), to: '/itr-finder', icon: Search },
     { label: t('taxCalculator'), to: '/calculator', icon: CalculatorIcon },
     { label: t('documents'), to: '/documents', icon: Upload },

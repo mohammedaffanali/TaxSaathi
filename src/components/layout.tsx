@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { FloatingAssistant } from '@/components/FloatingAssistant';
-import { AlertTriangle, ArrowRight, BarChart3, BookOpen, Building2, Calculator, CalendarDays, ChevronDown, FileText, Gauge, Home, LayoutGrid, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BarChart3, BookOpen, Building2, Calculator, CalendarDays, ChevronDown, FileText, Gauge, Home, LayoutGrid, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { Logo as MainLogo } from '@/components/Logo';
 import { cn } from '@/utils';
 import { useApp } from '@/context/AppContext';
@@ -18,6 +18,7 @@ const primaryLinks = [
 ];
 
 const toolLinks = [
+  { to: '/what-taxsaathi-adds', label: 'What TaxSaathi Adds', icon: Sparkles },
   { to: '/itr-finder', label: 'Find My ITR', icon: Search },
   { to: '/ais', label: 'AIS & Form 26AS', icon: BarChart3 },
   { to: '/error-decoder', label: 'Error Decoder', icon: AlertTriangle },
@@ -178,6 +179,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     'Refund Tracker': 'refundTracker',
     'Ask TaxSaathi': 'askTaxSaathi',
     'Tax Glossary': 'taxGlossary',
+    'What TaxSaathi Adds': 'dashboard.discoverAddsTitle',
     'Tax calendar': 'taxCalendar',
     'Settings': 'settings'
   };
