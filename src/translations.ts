@@ -36,6 +36,7 @@ export const translations: Record<string, Record<string, string>> = {
     'navigation.aisForm26as': 'AIS & Form 26AS',
     'navigation.askTaxSaathi': 'Ask TaxSaathi',
     'navigation.taxGlossary': 'Tax Glossary',
+    'navigation.deductions': 'Deduction Finder',
     'navigation.taxCalendar': 'Tax Calendar',
     'navigation.settings': 'Settings',
     'navigation.verifyPan': 'Verify Your PAN',

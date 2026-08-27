@@ -303,6 +303,7 @@ export function Dashboard() {
 
   const quickActionsList = [
     { label: t('dashboard.discoverAddsTitle'), to: '/what-taxsaathi-adds', icon: Sparkles },
+    { label: t('navigation.deductions'), to: '/deductions', icon: Search },
     { label: t('findMyItr'), to: '/itr-finder', icon: Search },
     { label: t('taxCalculator'), to: '/calculator', icon: CalculatorIcon },
     { label: t('documents'), to: '/documents', icon: Upload },

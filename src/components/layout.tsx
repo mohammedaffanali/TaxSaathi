@@ -19,6 +19,7 @@ const primaryLinks = [
 
 const toolLinks = [
   { to: '/what-taxsaathi-adds', label: 'What TaxSaathi Adds', icon: Sparkles },
+  { to: '/deductions', label: 'Deduction Finder', icon: Search },
   { to: '/itr-finder', label: 'Find My ITR', icon: Search },
   { to: '/ais', label: 'AIS & Form 26AS', icon: BarChart3 },
   { to: '/error-decoder', label: 'Error Decoder', icon: AlertTriangle },
@@ -180,6 +181,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     'Ask TaxSaathi': 'askTaxSaathi',
     'Tax Glossary': 'taxGlossary',
     'What TaxSaathi Adds': 'dashboard.discoverAddsTitle',
+    'Deduction Finder': 'navigation.deductions',
     'Tax calendar': 'taxCalendar',
     'Settings': 'settings'
   };
